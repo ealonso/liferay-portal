@@ -312,6 +312,15 @@ describe('BehaviorInput', () => {
 			expect(queryByTestId('attribute-filter-section')).toBeNull();
 		});
 
+		it('should not render the attribute filter in a real time segment', () => {
+			const {queryByTestId, queryByText} = render(
+				<DefaultComponent segmentType={SegmentTypes.RealTime} />
+			);
+
+			expect(queryByTestId('attribute-filter-section')).toBeNull();
+			expect(queryByText('Add Event Attribute')).toBeNull();
+		});
+
 		it('should reveal the attribute filter section when the button is clicked', () => {
 			const {getByText, getByTestId, queryByText} = render(
 				<DefaultComponent />
