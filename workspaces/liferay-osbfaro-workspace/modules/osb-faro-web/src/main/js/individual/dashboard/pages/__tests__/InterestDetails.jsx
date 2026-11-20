@@ -1,13 +1,16 @@
 import InterestDetails from '../InterestDetails';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from 'test/render';
+import {cleanup, render} from '@testing-library/react';
+import {MockedProvider} from '@apollo/client/testing';
 import {
 	mockPreferenceReq,
 	mockTimeRangeReq,
 	mockTouchpointsReq
 } from 'test/graphql-data';
-import {Routes} from 'shared/util/router';
+import {Provider} from 'react-redux';
 import {waitForLoading} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const mockItems = [
 	{
@@ -43,36 +46,46 @@ describe('Individuals Dashboard Individuals Interest Details', () => {
 	afterEach(cleanup);
 
 	it('renders', async () => {
-		const {getByText} = render(
-			<InterestDetails
-				router={{
-					params: {
-						channelId: '321321',
-						groupId: '23',
-						interestId: 'test'
-					},
-					query: {
-						delta: '2',
-						page: '1',
-						rangeEnd: null,
-						rangeKey: '30',
-						rangeStart: null
-					}
-				}}
-			/>,
-			{
-				apolloMocks: [
-					mockPreferenceReq(),
-					mockTouchpointsReq(mockItems, {size: 2}),
-					mockTimeRangeReq()
-				],
-				path: `${Routes.CONTACTS_INDIVIDUALS_INTEREST_DETAILS}/*`,
-				route: '/workspace/23/321321/contacts/individuals/interests/test'
-			}
+		const {getByRole} = render(
+			<Provider store={mockStore()}>
+				<MockedProvider
+					mocks={[
+						mockPreferenceReq(),
+						mockTouchpointsReq(mockItems, {size: 2}),
+						mockTimeRangeReq()
+					]}
+				>
+					<WorkspacePage
+						channelId='321321'
+						groupId='23'
+						params={{interestId: 'test'}}
+					>
+						<InterestDetails
+							router={{
+								params: {
+									channelId: '321321',
+									groupId: '23',
+									interestId: 'test'
+								},
+								query: {
+									delta: '2',
+									page: '1',
+									rangeEnd: null,
+									rangeKey: '30',
+									rangeStart: null
+								}
+							}}
+						/>
+					</WorkspacePage>
+				</MockedProvider>
+			</Provider>
 		);
 
 		await waitForLoading(document.body);
 
-		expect(getByText(/^back to interests$/i)).toBeInTheDocument();
+		expect(getByRole('link', {name: /^back to interests$/i})).toHaveAttribute(
+			'href',
+			'/individuals-interests?rangeKey=30'
+		);
 	});
 });

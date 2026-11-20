@@ -1,14 +1,18 @@
 import BasePage from 'shared/components/base-page';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import TopPagesCard from '../TopPagesCard';
+import {MockedProvider} from '@apollo/client/testing';
 import {
 	mockPreferenceReq,
 	mockSitesTopPagesReq,
 	mockTimeRangeReq,
 } from 'test/graphql-data';
+import {Provider} from 'react-redux';
 import {RangeKeyTimeRanges} from 'shared/util/constants';
-import {render} from 'test/render';
+import {render} from '@testing-library/react';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	filters: {},
@@ -23,31 +27,35 @@ const MOCK_CONTEXT = {
 	},
 };
 
-const BasePageContext = ({children}: {children: React.ReactNode}) => (
-	<BasePage.Context.Provider value={MOCK_CONTEXT}>
-		{children}
-	</BasePage.Context.Provider>
+const DefaultComponent = () => (
+	<Provider store={mockStore()}>
+		<BasePage.Context.Provider value={MOCK_CONTEXT}>
+			<MockedProvider
+				addTypename={false}
+				mocks={[
+					mockTimeRangeReq(),
+					mockPreferenceReq(),
+					mockSitesTopPagesReq(),
+				]}
+			>
+				<TopPagesCard
+					footer={{
+						href: 'link-to-the-next-page',
+						label: 'view pages',
+					}}
+					label="card label"
+				/>
+			</MockedProvider>
+		</BasePage.Context.Provider>
+	</Provider>
 );
 
 describe('TopPagesCard', () => {
 	it('renders', async () => {
 		const {container} = render(
-			<TopPagesCard
-				footer={{
-					href: 'link-to-the-next-page',
-					label: 'view pages',
-				}}
-				label="card label"
-			/>,
-			{
-				addTypename: false,
-				apolloMocks: [
-					mockTimeRangeReq(),
-					mockPreferenceReq(),
-					mockSitesTopPagesReq(),
-				],
-				wrapper: BasePageContext,
-			}
+			<WorkspacePage>
+				<DefaultComponent />
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(container);

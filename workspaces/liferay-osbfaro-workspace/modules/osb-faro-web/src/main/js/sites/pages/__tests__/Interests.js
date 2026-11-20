@@ -1,23 +1,37 @@
 import configureStore from 'shared/store/store-dev';
 import Interests from '../Interests';
 import React from 'react';
+import {MockedProvider} from '@apollo/client/testing';
 import {mockPreferenceReq, mockTimeRangeReq} from 'test/graphql-data';
-import {render, screen} from 'test/render';
-import {Routes} from 'shared/util/router';
+import {Provider} from 'react-redux';
+import {ChannelContext} from 'shared/context/channel';
+import {mockChannelContext} from 'test/mock-channel-context';
+import {render, screen} from '@testing-library/react';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
-const renderInterests = (options) =>
-	render(<Interests router={{params: {groupId: '23'}, query: {}}} />, {
-		apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
-		path: `${Routes.SITES_INTERESTS}/*`,
-		route: '/workspace/23/sites/interests',
-		store: configureStore(),
-		...options,
-	});
+const DefaultComponent = ({
+	channel = mockChannelContext(),
+	mocks = [mockTimeRangeReq(), mockPreferenceReq()],
+	...props
+}) => (
+	<Provider store={configureStore()}>
+		<WorkspacePage friendlyURL="/site-interests">
+			<MockedProvider mocks={mocks}>
+				<ChannelContext.Provider value={channel}>
+					<Interests
+						router={{params: {groupId: '23'}, query: {}}}
+						{...props}
+					/>
+				</ChannelContext.Provider>
+			</MockedProvider>
+		</WorkspacePage>
+	</Provider>
+);
 
 describe('Sites Dashboard Interests', () => {
 	it('render', async () => {
-		const {container} = renderInterests();
+		const {container} = render(<DefaultComponent />);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -25,7 +39,9 @@ describe('Sites Dashboard Interests', () => {
 	});
 
 	it('leaves out the channel title while no channel is selected', async () => {
-		renderInterests({channel: {channels: [], selectedChannel: null}});
+		render(
+			<DefaultComponent channel={{channels: [], selectedChannel: null}} />
+		);
 
 		await waitForLoadingToBeRemoved();
 

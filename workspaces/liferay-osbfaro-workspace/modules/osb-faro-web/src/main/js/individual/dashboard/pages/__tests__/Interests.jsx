@@ -1,30 +1,38 @@
 import {useDataSources} from 'shared/context/dataSources';
 import Interests from '../Interests';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from 'test/render';
+import {cleanup, render} from '@testing-library/react';
+import {MockedProvider} from '@apollo/client/testing';
 import {mockEmptyState, mockSuccessState} from 'test/__mocks__/mock-objects';
 import {mockIndividualInterestsReq} from 'test/graphql-data';
-import {Routes} from 'shared/util/router';
+import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/context/dataSources', () => ({
 	...jest.requireActual('shared/context/dataSources'),
 	useDataSources: jest.fn(),
 }));
 
-const renderInterests = () =>
-	render(<Interests />, {
-		apolloMocks: [
+const WrappedComponent = () => (
+	<MockedProvider
+		mocks={[
 			mockIndividualInterestsReq(defaultVars => ({
 				...defaultVars,
 				id: undefined,
 				keywords: '',
 				size: 2
 			}))
-		],
-		path: `${Routes.CONTACTS_INDIVIDUALS_INTERESTS}/*`,
-		route: '/workspace/123/456/contacts/individuals/interests'
-	});
+		]}
+	>
+		<Provider store={mockStore()}>
+			<WorkspacePage channelId='456' groupId='123'>
+				<Interests />
+			</WorkspacePage>
+		</Provider>
+	</MockedProvider>
+);
 
 describe('Individuals Dashboard Individuals Interests', () => {
 	afterEach(cleanup);
@@ -32,7 +40,7 @@ describe('Individuals Dashboard Individuals Interests', () => {
 	it('renders', async () => {
 		useDataSources.mockReturnValue(mockSuccessState);
 
-		const {getByText} = renderInterests();
+		const {getByText} = render(<WrappedComponent />);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -44,7 +52,7 @@ describe('Individuals Dashboard Individuals Interests', () => {
 	it('renders with data source empty state', () => {
 		useDataSources.mockReturnValue(mockEmptyState);
 
-		const {getByText} = renderInterests();
+		const {getByText} = render(<WrappedComponent />);
 
 		expect(
 			getByText(/^no sites have been synced from data sources$/i)

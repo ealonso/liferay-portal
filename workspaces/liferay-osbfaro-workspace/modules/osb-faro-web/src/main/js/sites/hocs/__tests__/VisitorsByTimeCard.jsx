@@ -1,12 +1,17 @@
 import BasePage from 'shared/components/base-page';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import VisitorsByTimeCard, {
 	formatHour,
 	renderTooltip
 } from '../VisitorsByTimeCard';
+import {InMemoryCache} from '@apollo/client';
+import {MockedProvider} from '@apollo/client/testing';
 import {mockPreferenceReq, mockTimeRangeReq} from 'test/graphql-data';
-import {render} from 'test/render';
+import {Provider} from 'react-redux';
+import {render} from '@testing-library/react';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	rangeKey: {defaultValue: '30'},
@@ -21,21 +26,27 @@ const MOCK_CONTEXT = {
 	}
 };
 
-const BasePageContext = ({children}) => (
-	<BasePage.Context.Provider value={MOCK_CONTEXT}>
-		{children}
-	</BasePage.Context.Provider>
+const WrappedComponent = props => (
+	<Provider store={mockStore()}>
+		<BasePage.Context.Provider value={MOCK_CONTEXT}>
+			<MockedProvider
+				cache={
+					new InMemoryCache({
+						addTypename: false,
+						freezeResults: false
+					})
+				}
+				mocks={[mockTimeRangeReq(), mockPreferenceReq()]}
+			>
+				<VisitorsByTimeCard {...props} />
+			</MockedProvider>
+		</BasePage.Context.Provider>
+	</Provider>
 );
 
 describe('VisitorsByTimeCard', () => {
 	it('render', async () => {
-		const {container} = render(<VisitorsByTimeCard />, {
-			addTypename: false,
-			apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
-			path: '/workspace/:groupId/:channelId/*',
-			route: '/workspace/2000/123',
-			wrapper: BasePageContext
-		});
+		const {container} = render(<WorkspacePage><WrappedComponent /></WorkspacePage>);
 
 		await waitForLoadingToBeRemoved(container);
 

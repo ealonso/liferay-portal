@@ -1,7 +1,9 @@
 import * as data from 'test/data';
+import mockStore from 'test/mock-store';
 import OverviewRealTime from '../OverviewRealTime';
 import React from 'react';
-import {render, screen} from 'test/render';
+import {Provider} from 'react-redux';
+import {render, screen} from '@testing-library/react';
 import {Segment} from 'shared/util/records';
 
 jest.mock('shared/hooks/useTimeZone', () => ({
@@ -12,18 +14,20 @@ jest.mock('shared/hooks/useTimeZone', () => ({
 
 const renderOverviewRealTime = () =>
 	render(
-		<OverviewRealTime
-			channelId="123"
-			groupId="23"
-			segment={
-				new Segment(
-					data.mockSegment(0, {
-						criteriaString:
-							"(demographics/middleName/value eq 'additionalName')",
-					})
-				)
-			}
-		/>
+		<Provider store={mockStore()}>
+			<OverviewRealTime
+				channelId="123"
+				groupId="23"
+				segment={
+					new Segment(
+						data.mockSegment(0, {
+							criteriaString:
+								"(demographics/middleName/value eq 'additionalName')",
+						})
+					)
+				}
+			/>
+		</Provider>
 	);
 
 describe('OverviewRealTime', () => {

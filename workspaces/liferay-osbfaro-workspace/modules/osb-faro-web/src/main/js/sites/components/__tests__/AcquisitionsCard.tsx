@@ -1,5 +1,6 @@
 import AcquisitionsCard from '../AcquisitionsCard';
 import BasePage from 'shared/components/base-page';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import {CompositionTypes, RangeKeyTimeRanges} from 'shared/util/constants';
 import {
@@ -7,8 +8,11 @@ import {
 	mockPreferenceReq,
 	mockTimeRangeReq,
 } from 'test/graphql-data';
-import {render} from 'test/render';
+import {MockedProvider} from '@apollo/client/testing';
+import {Provider} from 'react-redux';
+import {render} from '@testing-library/react';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	filters: {},
@@ -23,28 +27,32 @@ const MOCK_CONTEXT = {
 	},
 };
 
-const BasePageContext = ({children}: {children: React.ReactNode}) => (
-	<BasePage.Context.Provider value={MOCK_CONTEXT}>
-		{children}
-	</BasePage.Context.Provider>
+const DefaultComponent = () => (
+	<Provider store={mockStore()}>
+		<BasePage.Context.Provider value={MOCK_CONTEXT}>
+			<MockedProvider
+				addTypename={false}
+				mocks={[
+					mockTimeRangeReq(),
+					mockPreferenceReq(),
+					mockAcquisitionsReq(),
+				]}
+			>
+				<AcquisitionsCard
+					compositionBagName={CompositionTypes.Acquisitions}
+					label="card label"
+				/>
+			</MockedProvider>
+		</BasePage.Context.Provider>
+	</Provider>
 );
 
 describe('AcquisitionsCard', () => {
 	it('renders', async () => {
 		const {container} = render(
-			<AcquisitionsCard
-				compositionBagName={CompositionTypes.Acquisitions}
-				label="card label"
-			/>,
-			{
-				addTypename: false,
-				apolloMocks: [
-					mockTimeRangeReq(),
-					mockPreferenceReq(),
-					mockAcquisitionsReq(),
-				],
-				wrapper: BasePageContext,
-			}
+			<WorkspacePage>
+				<DefaultComponent />
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(container);

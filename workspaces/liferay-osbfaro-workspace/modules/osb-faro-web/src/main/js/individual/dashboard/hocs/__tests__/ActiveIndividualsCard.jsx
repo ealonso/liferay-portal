@@ -1,23 +1,20 @@
 import ActiveIndividualsCard from '../ActiveIndividualsCard';
+import client from 'shared/apollo/client';
 import React from 'react';
-import {cleanup, render} from 'test/render';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useLocation: () => ({
-		search: '?rangeKey=30'
-	}),
-	useParams: () => ({
-		channelId: '456'
-	})
-}));
+import {ApolloProvider} from '@apollo/client';
+import {cleanup, render} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('ActiveIndividualsCard', () => {
 	afterEach(cleanup);
 
 	it('should render', () => {
 		const {container} = render(
-			<ActiveIndividualsCard />
+			<ApolloProvider client={client}>
+				<WorkspacePage channelId='456' params={{rangeKey: '30'}}>
+					<ActiveIndividualsCard />
+				</WorkspacePage>
+			</ApolloProvider>
 		);
 		expect(container).toMatchSnapshot();
 	});

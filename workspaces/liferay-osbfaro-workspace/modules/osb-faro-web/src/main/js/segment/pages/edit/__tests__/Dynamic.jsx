@@ -1,7 +1,10 @@
 import DynamicSegmentEdit from '../Dynamic';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from 'test/render';
+import {cleanup, render} from '@testing-library/react';
 import {List} from 'immutable';
+import {Provider} from 'react-redux';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('contacts/hoc/segment/WithBaseEdit', () => Component => Component);
 jest.mock(
@@ -16,15 +19,18 @@ jest.mock('segment/segment-editor/dynamic', () => ({
 	default: ({type}) => <div data-testid='segment-type'>{type}</div>
 }));
 
-const renderEdit = ({location = '/', segment} = {}) =>
+const renderEdit = ({params = {}, segment} = {}) =>
 	render(
-		<DynamicSegmentEdit
-			groupId='23'
-			id='123'
-			propertyGroupsIList={new List()}
-			segment={segment}
-		/>,
-		{route: location}
+		<WorkspacePage params={params}>
+			<Provider store={mockStore()}>
+				<DynamicSegmentEdit
+					groupId='23'
+					id='123'
+					propertyGroupsIList={new List()}
+					segment={segment}
+				/>
+			</Provider>
+		</WorkspacePage>
 	);
 
 describe('DynamicSegmentEdit', () => {
@@ -39,7 +45,7 @@ describe('DynamicSegmentEdit', () => {
 	});
 
 	it('should use the type query param when there is no existing segment', () => {
-		const {getByTestId} = renderEdit({location: '/?type=REAL_TIME'});
+		const {getByTestId} = renderEdit({params: {type: 'REAL_TIME'}});
 
 		expect(getByTestId('segment-type').textContent).toBe('REAL_TIME');
 	});

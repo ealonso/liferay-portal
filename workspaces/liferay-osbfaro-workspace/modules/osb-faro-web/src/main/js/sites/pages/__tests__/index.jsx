@@ -1,13 +1,19 @@
 import {useDataSources} from 'shared/context/dataSources';
 import * as data from 'test/data';
 import BasePage from 'shared/components/base-page';
+import client from 'shared/apollo/client';
+import mockStore from 'test/mock-store';
 import React from 'react';
+import {ApolloProvider} from '@apollo/client';
+import {ChannelContext} from 'shared/context/channel';
+import {cleanup, render} from '@testing-library/react';
 import {Dashboard} from '../index';
+import {mockChannelContext} from 'test/mock-channel-context';
 import {mockEmptyState, mockSuccessState} from 'test/__mocks__/mock-objects';
-import {cleanup, render} from 'test/render';
-import {Routes} from 'shared/util/router';
+import {Provider} from 'react-redux';
 import {User} from 'shared/util/records';
 import {UserRoleNames} from 'shared/util/constants';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('../Overview', () => () => null);
 
@@ -33,43 +39,42 @@ jest.mock('shared/context/dataSources', () => ({
 	useDataSources: jest.fn(),
 }));
 
-const BasePageContext = ({children}) => (
-	<BasePage.Context.Provider value={MOCK_CONTEXT}>
-		{children}
-	</BasePage.Context.Provider>
+const WrappedComponent = ({
+	channelContext = mockChannelContext(),
+	...props
+}) => (
+	<ApolloProvider client={client}>
+		<Provider store={mockStore()}>
+			<WorkspacePage channelId="123" groupId="2000">
+				<ChannelContext.Provider value={channelContext}>
+					<BasePage.Context.Provider value={MOCK_CONTEXT}>
+						<Dashboard
+							currentUser={MEMBER_USER}
+							renderContent={() => null}
+							router={MOCK_CONTEXT.router}
+							{...props}
+						/>
+					</BasePage.Context.Provider>
+				</ChannelContext.Provider>
+			</WorkspacePage>
+		</Provider>
+	</ApolloProvider>
 );
-
-const renderDashboard = options =>
-	render(
-		<Dashboard currentUser={MEMBER_USER} router={MOCK_CONTEXT.router} />,
-		{
-			path: `${Routes.SITES}/*`,
-			route: '/workspace/2000/123/sites',
-			wrapper: BasePageContext,
-			...options
-		}
-	);
 
 describe('Sites Dashboard Index', () => {
 	afterEach(cleanup);
 	useDataSources.mockReturnValue(mockSuccessState);
 
-	beforeAll(() => {
-		delete window.location;
-	});
-
 	it('renders w/ "No Sites Are Connected" as title', () => {
-		window.location = {
-			pathname: '/workspace/2000/123/sites'
-		};
-
 		const CHANNEL_CONTEXT_MOCK = {
 			channelDispatch: () => {},
 			channels: [],
 			selectedChannel: null
 		};
 
-		const {container} = renderDashboard({channel: CHANNEL_CONTEXT_MOCK});
+		const {container} = render(
+			<WrappedComponent channelContext={CHANNEL_CONTEXT_MOCK} />
+		);
 
 		expect(container.querySelector('.title-section')).toHaveTextContent(
 			/no sites are connected/i
@@ -79,12 +84,9 @@ describe('Sites Dashboard Index', () => {
 
 describe('sites with no Data Source', () => {
 	it('should render EmptyState', () => {
-		window.location = {
-			pathname: '/workspace/2000/123/sites'
-		};
 		useDataSources.mockReturnValue(mockEmptyState);
 
-		const {getByText} = renderDashboard();
+		const {getByText} = render(<WrappedComponent />);
 
 		expect(
 			getByText(/^no sites have been synced from data sources$/i)

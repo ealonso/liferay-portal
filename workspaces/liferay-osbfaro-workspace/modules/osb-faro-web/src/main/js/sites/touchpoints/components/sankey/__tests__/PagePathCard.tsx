@@ -2,11 +2,14 @@ import BasePage from 'shared/components/base-page';
 import PagePathCard from '../PagePathCard';
 import React from 'react';
 import {CHART_COLORS, MAIN_NODE_COLOR, SECONDARY_NODE_COLOR} from '../utils';
-import {cleanup, fireEvent, getByTestId, render} from 'test/render';
+import {cleanup, fireEvent, getByTestId, render} from '@testing-library/react';
+import {InMemoryCache} from '@apollo/client';
+import {MockedProvider} from '@apollo/client/testing';
 import {mockPagePathReq} from 'test/graphql-data';
 import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {RangeSelectors} from 'shared/types';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const PREVIOUS_PATH_NODES = [
 	{
@@ -106,7 +109,7 @@ const EMPTY_STATE_DATA = {
 	},
 };
 
-const renderCard = ({
+const WrapperComponent = ({
 	accountId,
 	data,
 	rangeSelectors = {
@@ -122,31 +125,41 @@ const renderCard = ({
 	rangeSelectors?: RangeSelectors;
 	reqOptions?: Record<string, unknown>;
 	segmentId?: string;
-}) =>
-	render(<PagePathCard rangeSelectors={rangeSelectors} />, {
-		apolloMocks: [
-			mockPagePathReq(data, {
-				accountId,
-				segmentId,
-				...reqOptions,
-			} as any),
-		],
-		path: '/workspace/:groupId/:channelId/sites/pages/overview/:touchpoint/:title/*',
-		route: '/workspace/4567/123/sites/pages/overview/https%3A%2F%2Fliferay.com%2Fhome/Liferay%20DXP%20-%20Home?rangeKey=30',
-		wrapper: ({children}) => (
-			<BasePage.Context.Provider
-				value={{accountId, filters: {}, router: {}, segmentId}}
+}) => (
+	<WorkspacePage
+		channelId="123"
+		friendlyURL="/page-overview"
+		groupId="4567"
+		params={{
+			rangeKey: '30',
+			title: 'Liferay DXP - Home',
+			touchpoint: 'https://liferay.com/home',
+		}}
+	>
+		<BasePage.Context.Provider
+			value={{accountId, filters: {}, router: {}, segmentId}}
+		>
+			<MockedProvider
+				cache={new InMemoryCache({freezeResults: false} as any)}
+				mocks={[
+					mockPagePathReq(data, {
+						accountId,
+						segmentId,
+						...reqOptions,
+					} as any),
+				]}
 			>
-				{children}
-			</BasePage.Context.Provider>
-		),
-	});
+				<PagePathCard rangeSelectors={rangeSelectors} />
+			</MockedProvider>
+		</BasePage.Context.Provider>
+	</WorkspacePage>
+);
 
 describe('PagePathCard', () => {
 	afterEach(cleanup);
 
 	it('should render', async () => {
-		const {container} = renderCard({data: DATA});
+		const {container} = render(<WrapperComponent data={DATA} />);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -154,7 +167,9 @@ describe('PagePathCard', () => {
 	});
 
 	it('should filter by the selected account', async () => {
-		const {container} = renderCard({accountId: '100', data: DATA});
+		const {container} = render(
+			<WrapperComponent accountId="100" data={DATA} />
+		);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -162,7 +177,9 @@ describe('PagePathCard', () => {
 	});
 
 	it('should filter by the selected segment', async () => {
-		const {container} = renderCard({data: DATA, segmentId: 'segment-100'});
+		const {container} = render(
+			<WrapperComponent data={DATA} segmentId="segment-100" />
+		);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -170,7 +187,9 @@ describe('PagePathCard', () => {
 	});
 
 	it('should render empty state', async () => {
-		const {container, getByText} = renderCard({data: EMPTY_STATE_DATA});
+		const {container, getByText} = render(
+			<WrapperComponent data={EMPTY_STATE_DATA} />
+		);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -188,7 +207,7 @@ describe('PagePathCard', () => {
 	});
 
 	it('should render node and path with correct colors', async () => {
-		const {container} = renderCard({data: DATA});
+		const {container} = render(<WrapperComponent data={DATA} />);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -243,7 +262,7 @@ describe('PagePathCard', () => {
 	});
 
 	it('should render popover when a URL is hovered', async () => {
-		const {container, getByText} = renderCard({data: DATA});
+		const {container, getByText} = render(<WrapperComponent data={DATA} />);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -271,7 +290,7 @@ describe('PagePathCard', () => {
 	});
 
 	it('should check if tooltip are rendered', async () => {
-		const {container} = renderCard({data: DATA});
+		const {container} = render(<WrapperComponent data={DATA} />);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -295,15 +314,17 @@ describe('PagePathCard', () => {
 	});
 
 	it('should create the link with the rangeKey from dropdown', async () => {
-		const {container} = renderCard({
-			data: DATA,
-			rangeSelectors: {
-				rangeEnd: '',
-				rangeKey: RangeKeyTimeRanges.Last24Hours,
-				rangeStart: '',
-			},
-			reqOptions: {rangeKey: Number(RangeKeyTimeRanges.Last24Hours)},
-		});
+		const {container} = render(
+			<WrapperComponent
+				data={DATA}
+				rangeSelectors={{
+					rangeEnd: '',
+					rangeKey: RangeKeyTimeRanges.Last24Hours,
+					rangeStart: '',
+				}}
+				reqOptions={{rangeKey: Number(RangeKeyTimeRanges.Last24Hours)}}
+			/>
+		);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -311,20 +332,22 @@ describe('PagePathCard', () => {
 
 		expect(link).toHaveAttribute(
 			'href',
-			'/workspace/4567/123/sites/pages/overview/https%3A%2F%2Fwww.liferay.com/Liferay%20Home%20Page?rangeKey=0'
+			'/page-overview?rangeKey=0&title=Liferay+Home+Page&touchpoint=https%3A%2F%2Fwww.liferay.com'
 		);
 	});
 
 	it('should create the link with the rangeKey from dropdown even in a empty state', async () => {
-		const {container} = renderCard({
-			data: EMPTY_STATE_DATA,
-			rangeSelectors: {
-				rangeEnd: '',
-				rangeKey: RangeKeyTimeRanges.Last24Hours,
-				rangeStart: '',
-			},
-			reqOptions: {rangeKey: Number(RangeKeyTimeRanges.Last24Hours)},
-		});
+		const {container} = render(
+			<WrapperComponent
+				data={EMPTY_STATE_DATA}
+				rangeSelectors={{
+					rangeEnd: '',
+					rangeKey: RangeKeyTimeRanges.Last24Hours,
+					rangeStart: '',
+				}}
+				reqOptions={{rangeKey: Number(RangeKeyTimeRanges.Last24Hours)}}
+			/>
+		);
 
 		await waitForLoadingToBeRemoved(container);
 
@@ -332,7 +355,7 @@ describe('PagePathCard', () => {
 
 		expect(link).toHaveAttribute(
 			'href',
-			'/workspace/4567/123/sites/pages/overview/https%3A%2F%2Fwww.liferay.com/Liferay%20Home%20Page?rangeKey=0'
+			'/page-overview?rangeKey=0&title=Liferay+Home+Page&touchpoint=https%3A%2F%2Fwww.liferay.com'
 		);
 	});
 });

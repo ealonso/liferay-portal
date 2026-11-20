@@ -1,10 +1,13 @@
 import IndividualsOverviewCDP from '../IndividualsOverviewCDP';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {render} from 'test/render';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
+import {Provider} from 'react-redux';
+import {render} from '@testing-library/react';
 import {useDataSources} from 'shared/context/dataSources';
 import {useQuery} from '@apollo/client';
 import {useRequest} from 'shared/hooks/useRequest';
+import {WorkspacePage} from 'test/mock-page-context';
+import {mockCurrentUser} from 'test/mock-page-context';
 
 jest.mock('@apollo/client', () => ({
 	...jest.requireActual('@apollo/client'),
@@ -15,20 +18,8 @@ jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: jest.fn(),
-}));
-
 jest.mock('shared/context/dataSources', () => ({
 	useDataSources: jest.fn(),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '123',
-		groupId: '456',
-	}),
 }));
 
 jest.mock('../IndividualsList', () => ({
@@ -72,7 +63,14 @@ const mockedIndividualMetrics = {
 	},
 };
 
-const renderIndividualsOverviewCDP = () => render(<IndividualsOverviewCDP />);
+const renderIndividualsOverviewCDP = () =>
+	render(
+		<Provider store={mockStore()}>
+			<WorkspacePage channelId="123" groupId="456">
+				<IndividualsOverviewCDP />
+			</WorkspacePage>
+		</Provider>
+	);
 
 describe('IndividualsOverviewCDP', () => {
 	beforeEach(() => {
@@ -80,7 +78,7 @@ describe('IndividualsOverviewCDP', () => {
 			data: {total: 1},
 			loading: false,
 		});
-		(useCurrentUser as jest.Mock).mockReturnValue({isAdmin: () => true});
+		mockCurrentUser();
 		(useDataSources as jest.Mock).mockReturnValue({empty: false});
 	});
 

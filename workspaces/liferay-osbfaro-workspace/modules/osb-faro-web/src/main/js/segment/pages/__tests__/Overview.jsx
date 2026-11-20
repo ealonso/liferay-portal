@@ -1,9 +1,14 @@
 import * as data from 'test/data';
+import client from 'shared/apollo/client';
+import mockStore from 'test/mock-store';
 import Overview from '../Overview';
 import React from 'react';
-import {render} from 'test/render';
+import {ApolloProvider} from '@apollo/client';
+import {Provider} from 'react-redux';
+import {render} from '@testing-library/react';
 import {Segment} from 'shared/util/records';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const segment = new Segment(
 	data.mockSegment(0, {
@@ -40,7 +45,13 @@ jest.mock('shared/hooks/useTimeZone', () => ({
 describe('SegmentOverview', () => {
 	it('should render', async () => {
 		const {container} = render(
-			<Overview groupId='23' segment={segment} />
+			<Provider store={mockStore()}>
+				<ApolloProvider client={client}>
+					<WorkspacePage params={{id: '0'}}>
+						<Overview groupId='23' segment={segment} />
+					</WorkspacePage>
+				</ApolloProvider>
+			</Provider>
 		);
 
 		await waitForLoadingToBeRemoved(container).then(() => {
@@ -50,10 +61,16 @@ describe('SegmentOverview', () => {
 
 	it('should render the composition counts as processing while the membership is processing', async () => {
 		const {container} = render(
-			<Overview
-				groupId='23'
-				segment={segment.set('lastMembershipUpdateDate', null)}
-			/>
+			<Provider store={mockStore()}>
+				<ApolloProvider client={client}>
+					<WorkspacePage params={{id: '0'}}>
+						<Overview
+							groupId='23'
+							segment={segment.set('lastMembershipUpdateDate', null)}
+						/>
+					</WorkspacePage>
+				</ApolloProvider>
+			</Provider>
 		);
 
 		await waitForLoadingToBeRemoved(container);

@@ -1,7 +1,7 @@
 import * as API from 'shared/api';
 import EnrichedProfilesCard from '../EnrichedProfilesCard';
 import React from 'react';
-import {cleanup, getByText, render} from 'test/render';
+import {cleanup, getByText, render} from '@testing-library/react';
 import {CredentialTypes} from 'shared/util/constants';
 import {DataSource} from 'shared/util/records';
 import {
@@ -11,16 +11,12 @@ import {
 	mockSalesforceDataSource
 } from 'test/data';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		groupId: '23'
-	})
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 const DefaultComponent = props => (
-	<EnrichedProfilesCard {...props} />
+	<WorkspacePage>
+		<EnrichedProfilesCard {...props} />
+	</WorkspacePage>
 );
 
 describe('EnrichedProfilesCard', () => {
@@ -31,7 +27,7 @@ describe('EnrichedProfilesCard', () => {
 	});
 
 	it('should render', async () => {
-		const {container} = render(<EnrichedProfilesCard />);
+		const {container} = render(<DefaultComponent />);
 
 		jest.runAllTimers();
 
@@ -45,7 +41,7 @@ describe('EnrichedProfilesCard', () => {
 			Promise.resolve({total: 0})
 		);
 
-		const {container} = render(<EnrichedProfilesCard />);
+		const {container} = render(<DefaultComponent />);
 
 		jest.runAllTimers();
 

@@ -8,7 +8,7 @@ import {
 } from 'lifecycle/utils/stageConfiguration';
 import {LIFECYCLE_STAGE_DEFAULT_MAX_DAYS} from 'lifecycle/utils/constants';
 import {ICatalogField} from 'shared/api/catalog';
-import {fireEvent, render, screen} from 'test/render';
+import {fireEvent, render, screen} from '@testing-library/react';
 
 jest.mock('shared/util/date', () => ({
 	...jest.requireActual('shared/util/date'),

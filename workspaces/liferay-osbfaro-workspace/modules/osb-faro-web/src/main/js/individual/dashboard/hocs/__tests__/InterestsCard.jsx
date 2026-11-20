@@ -1,31 +1,31 @@
 import InterestsCard from '../InterestsCard';
 import React from 'react';
-import {act, cleanup, render} from 'test/render';
+import {act, cleanup, render} from '@testing-library/react';
 import {
 	mockCompositionBag,
 	mockIndividualInterestsReq
 } from 'test/graphql-data';
+import {MockedProvider} from '@apollo/client/testing';
 import {omit} from 'lodash';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '456',
-		groupId: '123'
-	})
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('InterestsCard', () => {
 	afterEach(cleanup);
 
 	it('renders', async () => {
-		const {findByText} = render(<InterestsCard />, {
-			apolloMocks: [
-				mockIndividualInterestsReq(variables =>
-					omit(variables, 'keywords')
-				)
-			]
-		});
+		const {findByText} = render(
+			<MockedProvider
+				mocks={[
+					mockIndividualInterestsReq(variables =>
+						omit(variables, 'keywords')
+					)
+				]}
+			>
+				<WorkspacePage channelId='456' groupId='123'>
+					<InterestsCard />
+				</WorkspacePage>
+			</MockedProvider>
+		);
 
 		await act(async () => {
 			await jest.advanceTimersByTimeAsync(0);
@@ -37,19 +37,25 @@ describe('InterestsCard', () => {
 	});
 
 	it('renders with empty data', async () => {
-		const {findByText} = render(<InterestsCard />, {
-			apolloMocks: [
-				mockIndividualInterestsReq(
-					variables => omit(variables, 'keywords'),
-					{
-						data: mockCompositionBag({
-							compositionBagName: 'individualInterests',
-							compositions: []
-						})
-					}
-				)
-			]
-		});
+		const {findByText} = render(
+			<MockedProvider
+				mocks={[
+					mockIndividualInterestsReq(
+						variables => omit(variables, 'keywords'),
+						{
+							data: mockCompositionBag({
+								compositionBagName: 'individualInterests',
+								compositions: []
+							})
+						}
+					)
+				]}
+			>
+				<WorkspacePage channelId='456' groupId='123'>
+					<InterestsCard />
+				</WorkspacePage>
+			</MockedProvider>
+		);
 
 		await act(async () => {
 			await jest.advanceTimersByTimeAsync(0);

@@ -2,6 +2,7 @@ import * as API from 'shared/api';
 import LifecycleSwitchPanel, {
 	LifecyclePanelView,
 } from '../LifecycleSwitchPanel';
+import mockStore from 'test/mock-store';
 import BasePage from 'shared/components/base-page';
 import React, {useState} from 'react';
 import {
@@ -12,27 +13,18 @@ import {
 	screen,
 	waitFor,
 	within,
-} from 'test/render';
+} from '@testing-library/react';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
-import {Routes, toRoute} from 'shared/util/router';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
+import {Provider} from 'react-redux';
 import {useRequest} from 'shared/hooks/useRequest';
 import {setBodyWidth} from 'test/body-width';
+import {WorkspacePage} from 'test/mock-page-context';
+import {mockCurrentUser} from 'test/mock-page-context';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: jest.fn(),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({channelId: '123', groupId: '23', lifecycleId: 'erc-1'}),
-}));
-
-const mockedUseCurrentUser = useCurrentUser as jest.Mock;
 const mockedUseRequest = useRequest as jest.Mock;
 
 const STAGE = {
@@ -143,7 +135,17 @@ const getPageRequests = () =>
 		.map(({variables}) => variables);
 
 const renderPanel = (props: React.ComponentProps<typeof Panel> = {}) =>
-	render(<Panel {...props} />);
+	render(
+		<Provider store={mockStore()}>
+			<WorkspacePage
+				channelId="123"
+				groupId="23"
+				params={{lifecycleId: 'erc-1'}}
+			>
+				<Panel {...props} />
+			</WorkspacePage>
+		</Provider>
+	);
 
 const getRow = (name: string) =>
 	screen.getByRole('link', {name}).closest('li') as HTMLElement;
@@ -159,7 +161,7 @@ describe('LifecycleSwitchPanel', () => {
 
 		setBodyWidth(1440);
 
-		mockedUseCurrentUser.mockReturnValue({isAdmin: () => true});
+		mockCurrentUser();
 
 		mockLifecyclesPage(LIFECYCLES);
 	});
@@ -171,14 +173,7 @@ describe('LifecycleSwitchPanel', () => {
 
 		expect(
 			screen.getByRole('link', {name: 'Partner Lifecycle'})
-		).toHaveAttribute(
-			'href',
-			toRoute(Routes.LIFECYCLE_DASHBOARD, {
-				channelId: '123',
-				groupId: '23',
-				lifecycleId: 'erc-2',
-			})
-		);
+		).toHaveAttribute('href', '/lifecycle?lifecycleId=erc-2');
 		expect(document.querySelectorAll('.list-group-item-flex')).toHaveLength(
 			3
 		);

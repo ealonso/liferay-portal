@@ -1,11 +1,14 @@
 import * as data from 'test/data';
 import Growth from 'segment/components/Growth';
 import Membership, {MembershipChart} from '../Membership';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {render, screen} from 'test/render';
+import {Provider} from 'react-redux';
+import {render, screen} from '@testing-library/react';
 import {Segment} from 'shared/util/records';
 import {SegmentTypes} from 'shared/util/constants';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const defaultProps = {
 	channelId: '123',
@@ -25,11 +28,13 @@ jest.mock('segment/components/Growth', () => {
 
 describe('Membership', () => {
 	const WrappedComponent = props => (
-		<Membership {...defaultProps} {...props} />
+		<Provider store={mockStore()}>
+			<Membership {...defaultProps} {...props} />
+		</Provider>
 	);
 
 	it('should render', async () => {
-		const {container} = render(<WrappedComponent />);
+		const {container} = render(<WorkspacePage><WrappedComponent /></WorkspacePage>);
 
 		jest.runAllTimers();
 
@@ -47,14 +52,14 @@ describe('Membership', () => {
 		'should pass membershipProcessing=%p to the growth chart when the last membership update date is %p',
 		async (membershipProcessing, lastMembershipUpdateDate) => {
 			const {container} = render(
-				<WrappedComponent
+				<WorkspacePage><WrappedComponent
 					segment={data.getImmutableMock(
 						Segment,
 						data.mockSegment,
 						0,
 						{lastMembershipUpdateDate}
 					)}
-				/>
+				/></WorkspacePage>
 			);
 
 			jest.runAllTimers();
@@ -75,7 +80,7 @@ describe('MembershipChart', () => {
 	);
 
 	it('should render', async () => {
-		const {container} = render(<WrappedComponent />);
+		const {container} = render(<WorkspacePage><WrappedComponent /></WorkspacePage>);
 
 		jest.runAllTimers();
 

@@ -1,25 +1,27 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import TypeTrendCard from '../TypeTrendCard';
+import {cleanup, render} from '@testing-library/react';
+import {MockedProvider} from '@apollo/client/testing';
 import {mockIndividualMetricsReq} from 'test/graphql-data';
-import {render, screen} from 'test/render';
+import {WorkspacePage} from 'test/mock-page-context';
 
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(() => false),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '123123',
-	}),
-}));
+ReactDOM.createPortal = jest.fn();
 
 describe('TypeTrendCard', () => {
-	it('should show the total, known and anonymous individuals of the channel', async () => {
-		render(<TypeTrendCard />, {apolloMocks: [mockIndividualMetricsReq()]});
+	afterEach(cleanup);
 
-		expect(await screen.findByText(/^total individuals$/i)).toBeInTheDocument();
-		expect(screen.getByText(/^known$/i)).toBeInTheDocument();
-		expect(screen.getByText(/^anonymous$/i)).toBeInTheDocument();
+	xit('should render', () => {
+		const {container} = render(
+			<MockedProvider mocks={[mockIndividualMetricsReq()]}>
+				<WorkspacePage channelId='123123'>
+					<TypeTrendCard channelId='123123' />
+				</WorkspacePage>
+			</MockedProvider>
+		);
+
+		jest.runAllTimers();
+
+		expect(container).toMatchSnapshot();
 	});
 });

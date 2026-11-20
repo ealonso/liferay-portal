@@ -1,8 +1,12 @@
 import BasePage from 'shared/components/base-page';
+import client from 'shared/apollo/client';
 import Overview from '../Overview';
 import React from 'react';
-import {cleanup, fireEvent, render} from 'test/render';
-import {Routes} from 'shared/util/router';
+import {ApolloProvider} from '@apollo/client';
+import {ChannelContext} from 'shared/context/channel';
+import {cleanup, fireEvent, render} from '@testing-library/react';
+import {mockChannelContext} from 'test/mock-channel-context';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	rangeKey: {defaultValue: '30'},
@@ -17,28 +21,17 @@ const MOCK_CONTEXT = {
 	},
 };
 
-const BasePageContext = ({children}) => (
-	<BasePage.Context.Provider value={MOCK_CONTEXT}>
-		{children}
-	</BasePage.Context.Provider>
-);
-
-const renderOverview = (path = Routes.SITES) =>
+const renderOverview = () =>
 	render(
-		<Overview
-			channelName="Test Channel"
-			router={{
-				params: {
-					channelId: '123123',
-					groupId: '23',
-				},
-			}}
-		/>,
-		{
-			path,
-			route: '/workspace/23/123123/sites',
-			wrapper: BasePageContext,
-		}
+		<ApolloProvider client={client}>
+			<WorkspacePage channelId="123123">
+				<ChannelContext.Provider value={mockChannelContext()}>
+					<BasePage.Context.Provider value={MOCK_CONTEXT}>
+						<Overview channelName="Test Channel" />
+					</BasePage.Context.Provider>
+				</ChannelContext.Provider>
+			</WorkspacePage>
+		</ApolloProvider>
 	);
 
 describe('Sites Dashboard Overview', () => {
@@ -71,7 +64,7 @@ describe('Sites Dashboard Overview', () => {
 
 	it('render', () => {
 		const {container, getAllByText, getByLabelText, getByText} =
-			renderOverview(`${Routes.SITES}/*`);
+			renderOverview();
 
 		fireEvent.click(getByText(/^all visitors$/i));
 

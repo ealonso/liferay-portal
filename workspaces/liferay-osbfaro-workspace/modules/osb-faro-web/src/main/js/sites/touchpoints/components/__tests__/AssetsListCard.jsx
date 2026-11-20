@@ -1,7 +1,10 @@
 import AssetsListCard from '../AssetsListCard';
 import BasePage from 'shared/components/base-page';
+import client from 'shared/apollo/client';
 import React from 'react';
-import {render} from 'test/render';
+import {ApolloProvider} from '@apollo/client';
+import {render} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const items = [
 	{
@@ -83,25 +86,25 @@ describe('AssetsListCard', () => {
 		}
 	};
 
-	const BasePageContext = ({children}) => (
-		<BasePage.Context.Provider value={MOCK_CONTEXT}>
-			{children}
-		</BasePage.Context.Provider>
+	const WrappedComponent = props => (
+		<ApolloProvider client={client}>
+			<BasePage.Context.Provider value={MOCK_CONTEXT}>
+				<AssetsListCard
+					{...props}
+					rangeSelectors={{rangeKey: '30'}}
+				/>
+			</BasePage.Context.Provider>
+		</ApolloProvider>
 	);
 
-	const renderCard = props =>
-		render(<AssetsListCard {...props} rangeSelectors={{rangeKey: '30'}} />, {
-			wrapper: BasePageContext
-		});
-
 	it('should render component', () => {
-		const {container} = renderCard();
+		const {container} = render(<WorkspacePage><WrappedComponent /></WorkspacePage>);
 
 		expect(container).toMatchSnapshot();
 	});
 
 	it('should render component with items', () => {
-		const {container} = renderCard({items});
+		const {container} = render(<WorkspacePage><WrappedComponent items={items} /></WorkspacePage>);
 
 		expect(container).toMatchSnapshot();
 	});
