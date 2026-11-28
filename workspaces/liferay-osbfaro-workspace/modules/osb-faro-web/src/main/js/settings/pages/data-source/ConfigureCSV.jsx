@@ -169,8 +169,6 @@ class ConfigureCSV extends React.Component {
 	}
 }
 
-export {ConfigureCSV as ConfigureCSVTesting};
-
 const ConfigureCSVWithPageConfig = withPageConfig(ConfigureCSV);
 export {ConfigureCSVWithPageConfig as ConfigureCSV};
 
