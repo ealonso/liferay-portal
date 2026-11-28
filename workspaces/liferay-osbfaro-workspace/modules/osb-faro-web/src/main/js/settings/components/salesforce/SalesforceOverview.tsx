@@ -9,7 +9,7 @@ import Loading from 'shared/components/Loading';
 import React, {useEffect, useRef, useState} from 'react';
 import SalesforceEntities from './SalesforceEntities';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
 import {Card} from 'shared/components/revamping/Card';
@@ -31,9 +31,7 @@ import {useRequest} from 'shared/hooks/useRequest';
 import {withSelectionProvider} from 'shared/context/selection';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-const connector = connect(null, {
-	addAlert,
-});
+const connector = connect(null, {});
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -42,7 +40,6 @@ interface ISalesforceOverviewProps extends PropsFromRedux {
 }
 
 const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
-	addAlert,
 	dataSource: initialDataSource,
 }) => {
 	const config = usePageConfig();
@@ -140,7 +137,6 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 	]);
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-		addAlert,
 		groupId,
 		id,
 		onSubmit: async () => {
@@ -214,7 +210,6 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 							</div>
 
 							<ConnectSalesforceAuth
-								addAlert={addAlert as unknown as Alert.AddAlert}
 								buttonProps={{size: 'sm'}}
 								dataSource={dataSource}
 								onSubmit={handleUpdateDataSource}
@@ -314,7 +309,6 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 				title={Liferay.Language.get('assigned-properties')}
 			>
 				<AssignedPropertiesTable
-					addAlert={addAlert}
 					dataSource={dataSource}
 					handleUpdateDataSource={handleUpdateDataSource}
 					loading={loading}

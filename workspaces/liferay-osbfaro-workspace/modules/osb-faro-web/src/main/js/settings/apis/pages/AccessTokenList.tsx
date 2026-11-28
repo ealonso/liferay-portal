@@ -14,7 +14,7 @@ import Table from 'shared/components/table';
 import TokenCell from '../components/TokenCell';
 import URLConstants from 'shared/util/url-constants';
 import {AccessToken} from '../types';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ApisPath} from 'shared/util/url-constants';
 import {compose} from 'redux';
@@ -65,7 +65,7 @@ const TokenList: React.FC<
 		refetch: () => Promise<any>;
 		tokens: AccessToken[];
 	} & PropsFromRedux
-> = ({addAlert, groupId, refetch, timeZoneId, tokens}) => {
+> = ({groupId, refetch, timeZoneId, tokens}) => {
 	const [loading, setLoading] = useState(false);
 	const [tokenToRevoke, setTokenToRevoke] = useState('');
 

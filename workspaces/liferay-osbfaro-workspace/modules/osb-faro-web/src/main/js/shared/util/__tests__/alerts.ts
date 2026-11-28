@@ -32,7 +32,8 @@ describe('alerts', () => {
 	it('keeps the markup the app builds itself', () => {
 		addAlert({
 			alertType: Alert.Types.Error,
-			messageHTML: 'Visit our <a href="https://learn.liferay.com">docs</a>.',
+			messageHTML:
+				'Visit our <a href="https://learn.liferay.com">docs</a>.',
 		});
 
 		expect(Liferay.Util.openToast).toHaveBeenCalledWith(
@@ -44,10 +45,10 @@ describe('alerts', () => {
 	});
 
 	it.each`
-		alertType               | timeout  | autoClose
-		${Alert.Types.Error}    | ${false} | ${false}
-		${Alert.Types.Error}    | ${10000} | ${10000}
-		${Alert.Types.Pending}  | ${true}  | ${false}
+		alertType              | timeout  | autoClose
+		${Alert.Types.Error}   | ${false} | ${false}
+		${Alert.Types.Error}   | ${10000} | ${10000}
+		${Alert.Types.Pending} | ${true}  | ${false}
 	`(
 		'closes a $alertType alert with timeout $timeout after $autoClose',
 		({alertType, autoClose, timeout}) => {

@@ -5,7 +5,7 @@ import getCN from 'classnames';
 import Loading, {Align} from 'shared/components/Loading';
 import EditEmailReportsModal from 'shared/components/modals/EditEmailReportsModal';
 import React, {useEffect, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {connect, ConnectedProps} from 'react-redux';
 import {sub} from 'shared/util/lang';
@@ -38,14 +38,11 @@ interface IEmailReportsProps
 	sitesSynced?: boolean;
 }
 
-const connector = connect(null, {
-	addAlert,
-});
+const connector = connect(null, {});
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 const EmailReports: React.FC<IEmailReportsProps> = ({
-	addAlert,
 	channelId,
 	className,
 	sitesSynced = false,

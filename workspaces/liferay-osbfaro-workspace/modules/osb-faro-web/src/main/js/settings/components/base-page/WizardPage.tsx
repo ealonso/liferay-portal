@@ -4,7 +4,6 @@ import ClayLayout from '@clayui/layout';
 import ClayLink from '@clayui/link';
 import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
 import {connect, ConnectedProps} from 'react-redux';
 import {Heading, Text} from '@clayui/core';
 import {sub} from 'shared/util/lang';
@@ -44,7 +43,7 @@ interface IWizardStepsProps extends PropsFromRedux {
 	steps: Step[];
 }
 
-const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
+const WizardSteps = ({steps}: IWizardStepsProps) => {
 	const {groupId = '', params} = usePageConfig();
 
 	const {loadingContext, refetchDataSource} = useWizardPage();
@@ -112,7 +111,6 @@ const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
 			<div className="mt-5">
 				{!loadingContext && (
 					<currentStep.content
-						addAlert={addAlert}
 						groupId={groupId}
 						onNext={() => {
 							if (stepIndex < steps.length - 1) {
@@ -131,9 +129,7 @@ const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
 	);
 };
 
-const connector = connect(null, {
-	addAlert,
-});
+const connector = connect(null, {});
 
 const WizardPage = ({children}: {children: React.ReactNode}) => {
 	const {dataSourcesURL} = usePageConfig();

@@ -8,10 +8,8 @@ import NavigationWarning from 'shared/components/NavigationWarning';
 import ProgressTimeline from 'shared/components/ProgressTimeline';
 import React, {useState} from 'react';
 import Summary from './Summary';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {Filter, Job, JobParameter} from '../../utils/utils';
 import {
 	JobRunDataPeriods,
@@ -46,11 +44,7 @@ const STEPS: {component: React.ComponentType<any>; title: string}[] = [
 	},
 ];
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IRecommendationStepCardProps extends PropsFromRedux {
+interface IRecommendationStepCardProps {
 	cancelHref: string;
 	job?: Job;
 	jobType?: JobTypes;
@@ -58,7 +52,6 @@ interface IRecommendationStepCardProps extends PropsFromRedux {
 }
 
 const RecommendationStepCard: React.FC<IRecommendationStepCardProps> = ({
-	addAlert,
 	cancelHref,
 	job,
 	jobType,
@@ -314,4 +307,4 @@ const RecommendationStepCard: React.FC<IRecommendationStepCardProps> = ({
 	);
 };
 
-export default compose<any>(connector)(RecommendationStepCard);
+export default RecommendationStepCard;

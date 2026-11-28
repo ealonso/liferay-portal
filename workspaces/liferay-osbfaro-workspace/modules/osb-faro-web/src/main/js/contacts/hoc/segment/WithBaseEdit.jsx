@@ -7,7 +7,7 @@ import {LoadingDialog} from 'shared/components/modals/LoadingModal';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
 import withPageConfig from 'shared/hoc/WithPageConfig';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {connect} from 'react-redux';
 import {PropTypes} from 'prop-types';
@@ -44,7 +44,6 @@ const ERRORS = {
 export default WrappedComponent => {
 	class BaseEdit extends React.Component {
 		static propTypes = {
-			addAlert: PropTypes.func.isRequired,
 			channelId: PropTypes.string,
 			groupId: PropTypes.string.isRequired,
 			id: PropTypes.string,
@@ -83,7 +82,7 @@ export default WrappedComponent => {
 
 		@autobind
 		handleSubmit(form, formRef, submitFn) {
-			const {addAlert, pageConfig} = this.props;
+			const {pageConfig} = this.props;
 
 			const {setSubmitting} = formRef.current;
 
@@ -126,7 +125,6 @@ export default WrappedComponent => {
 
 		render() {
 			const {
-				addAlert,
 				channelId,
 				className,
 				groupId,

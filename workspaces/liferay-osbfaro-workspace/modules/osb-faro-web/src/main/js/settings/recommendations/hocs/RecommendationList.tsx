@@ -19,7 +19,7 @@ import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert, Router} from 'shared/types';
 import {compose} from 'redux';
 import {connect, ConnectedProps} from 'react-redux';
@@ -72,7 +72,6 @@ interface IRecommendationListProps extends PropsFromRedux {
 }
 
 const RecommendationList: React.FC<IRecommendationListProps> = ({
-	addAlert,
 	timeZoneId,
 }: IRecommendationListProps) => {
 	const {

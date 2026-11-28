@@ -10,10 +10,8 @@ import PreferenceMutation from 'settings/data-privacy/queries/PreferenceMutation
 import PreferenceQuery from 'shared/queries/PreferenceQuery';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useRef} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose} from 'shared/hoc';
-import {connect} from 'react-redux';
 import {FieldArray, FormikTouched, FormikValues} from 'formik';
 import {sequence} from 'shared/util/promise';
 import {useModal} from '@clayui/modal';
@@ -24,9 +22,7 @@ import {usePageConfig} from 'shared/context/pageConfig';
 const QUERY_STRING_SIZE_LIMIT = 512;
 const SEARCH_QUERY_STRINGS_KEY = 'search-query-strings';
 
-interface ISearchCardProps {
-	addAlert: Alert.AddAlert;
-}
+interface ISearchCardProps {}
 
 const renderAddButton = (
 	authorized: boolean,
@@ -57,7 +53,7 @@ const renderAddButton = (
 const removeSpecialCharacters = (originalValue: string): string =>
 	originalValue.split('=')[0].replace(/[^\w\s]/gi, '');
 
-export const SearchCard: React.FC<ISearchCardProps> = ({addAlert}) => {
+export const SearchCard: React.FC<ISearchCardProps> = () => {
 	const {currentUser, definitionsURL} = usePageConfig();
 
 	const exitModal = useModal();
@@ -328,4 +324,4 @@ export const SearchCard: React.FC<ISearchCardProps> = ({addAlert}) => {
 	);
 };
 
-export default compose<any>(connect(null, {addAlert}))(SearchCard);
+export default SearchCard;

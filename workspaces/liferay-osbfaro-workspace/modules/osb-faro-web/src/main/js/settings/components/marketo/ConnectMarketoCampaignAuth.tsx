@@ -15,6 +15,7 @@ import {sequence} from 'shared/util/promise';
 import {sub} from 'shared/util/lang';
 import {validateMarketoDomain, validateRequired} from 'shared/util/validators';
 import {usePageConfig} from 'shared/context/pageConfig';
+import {addAlert} from 'shared/util/alerts';
 
 /**
  * Maps the HTTP status code of a failed connect request to a user-friendly
@@ -51,7 +52,6 @@ interface IConnectMarketoCampaignAuthProps {
 	 * When disabled, the form renders with all inputs
 	 * read-only and without any buttons.
 	 */
-	addAlert: any;
 	buttonProps?: {
 		[key: string]: any;
 	};
@@ -63,7 +63,7 @@ interface IConnectMarketoCampaignAuthProps {
 
 const ConnectMarketoCampaignAuth: React.FC<
 	IConnectMarketoCampaignAuthProps
-> = ({addAlert, buttonProps, dataSource, disabled, onCancel, onSubmit}) => {
+> = ({buttonProps, dataSource, disabled, onCancel, onSubmit}) => {
 	const {groupId = ''} = usePageConfig();
 
 	const [missingFields, setMissingFields] = useState<string[]>([]);

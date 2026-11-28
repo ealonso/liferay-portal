@@ -13,15 +13,14 @@ import {useModal} from '@clayui/modal';
 import {useWizardPage} from '../../base-page/WizardPageContext';
 import {WizardPageButtonGroup} from 'settings/components/base-page/WizardPageButtonGroup';
 import {usePageConfig} from 'shared/context/pageConfig';
+import {addAlert} from 'shared/util/alerts';
 
 interface IConnectLiferayDXPStepProps {
-	addAlert: Alert.AddAlert;
 	groupId: string;
 	onNext: () => void;
 }
 
 const ConnectLiferayDXPStep = ({
-	addAlert,
 	groupId,
 	onNext,
 }: IConnectLiferayDXPStepProps) => {
@@ -109,11 +108,7 @@ const ConnectLiferayDXPStep = ({
 					</Text>
 				</label>
 
-				<CopyInputValue
-					addAlert={addAlert}
-					disabled={false}
-					value={token}
-				/>
+				<CopyInputValue disabled={false} value={token} />
 
 				<WizardPageButtonGroup
 					nextButtonLabel={Liferay.Language.get('continue')}
@@ -152,7 +147,7 @@ const ConnectLiferayDXPStep = ({
 				</Text>
 			</label>
 
-			<CopyInputValue addAlert={addAlert} disabled value={token} />
+			<CopyInputValue disabled value={token} />
 
 			<WizardPageButtonGroup
 				nextButtonLabel={Liferay.Language.get('continue')}
@@ -164,7 +159,6 @@ const ConnectLiferayDXPStep = ({
 
 			{modal.open && (
 				<DisconnectDataSourceModal
-					addAlert={addAlert}
 					errorMessage={Liferay.Language.get(
 						'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 					)}

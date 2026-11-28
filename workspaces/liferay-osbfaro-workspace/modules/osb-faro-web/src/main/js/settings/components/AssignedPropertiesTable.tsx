@@ -20,6 +20,7 @@ import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useRequest} from 'shared/hooks/useRequest';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
+import {addAlert} from 'shared/util/alerts';
 
 interface IChannel {
 	channelId: string;
@@ -27,7 +28,6 @@ interface IChannel {
 }
 
 interface IAssignedPropertiesTableProps {
-	addAlert: (alert: {alertType: string; message: string}) => void;
 	customColumns?: any[];
 	dataSource: any;
 	handleUpdateDataSource: (...args: any[]) => void;
@@ -36,7 +36,6 @@ interface IAssignedPropertiesTableProps {
 }
 
 const AssignedPropertiesTable = ({
-	addAlert,
 	customColumns = [],
 	dataSource,
 	handleUpdateDataSource,
@@ -234,7 +233,6 @@ const AssignedPropertiesTable = ({
 							accessor: 'enabled',
 							cellRenderer: ({data}: {data: IChannel}) => (
 								<ToggleRenderer
-									addAlert={addAlert}
 									data={data}
 									disabled={
 										loading ||
@@ -354,12 +352,10 @@ const AssignedPropertiesTable = ({
 };
 
 const ToggleRenderer = ({
-	addAlert,
 	data,
 	disabled,
 	onChange,
 }: {
-	addAlert: (alert: {alertType: string; message: string}) => void;
 	data: IChannel;
 	disabled: boolean;
 	onChange: (channel: IChannel) => void;

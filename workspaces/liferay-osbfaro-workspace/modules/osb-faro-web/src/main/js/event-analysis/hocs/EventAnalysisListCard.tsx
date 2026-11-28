@@ -9,10 +9,9 @@ import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useState} from 'react';
 import RowActions from 'shared/components/RowActions';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	CREATED_BY_USER_NAME,
 	createOrderIOMap,
@@ -43,16 +42,11 @@ import {
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface EventAnalysisListCardProps extends PropsFromRedux {
+interface EventAnalysisListCardProps {
 	onItemsChange: () => void;
 }
 
 const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
-	addAlert,
 	onItemsChange,
 }) => {
 	const {channelId = '', editEventAnalysisURL} = usePageConfig();
@@ -316,7 +310,6 @@ const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
 	);
 };
 
-export default compose<React.ComponentType<any>>(
-	withSelectionProvider,
-	connector
-)(EventAnalysisListCard);
+export default compose<React.ComponentType<any>>(withSelectionProvider)(
+	EventAnalysisListCard
+);

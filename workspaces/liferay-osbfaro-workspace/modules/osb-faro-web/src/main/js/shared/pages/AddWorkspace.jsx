@@ -3,7 +3,7 @@ import autobind from 'autobind-decorator';
 import getCN from 'classnames';
 import React from 'react';
 import WorkspacesBasePage from 'shared/components/workspaces/BasePage';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose, optional, withProject} from 'shared/hoc';
 import {
@@ -30,7 +30,6 @@ export const routingFn = ({project}) => {
 
 export class AddWorkspace extends React.Component {
 	static propTypes = {
-		addAlert: PropTypes.func,
 		createProject: PropTypes.func,
 		project: PropTypes.instanceOf(Project)
 	};
@@ -53,7 +52,6 @@ export class AddWorkspace extends React.Component {
 		timeZoneId
 	}) {
 		const {
-			addAlert,
 			configureProject,
 			corpProjectUuid,
 			createProject,
@@ -128,7 +126,6 @@ export class AddWorkspace extends React.Component {
 
 export default compose(
 	connect(null, {
-		addAlert,
 		configureProject,
 		createProject,
 		createTrialProject

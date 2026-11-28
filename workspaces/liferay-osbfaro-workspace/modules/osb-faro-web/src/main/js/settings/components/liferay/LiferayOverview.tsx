@@ -6,7 +6,7 @@ import ClayIcon from 'shared/components/Icon';
 import ClayLink from '@clayui/link';
 import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
 import {Card} from 'shared/components/revamping/Card';
@@ -33,9 +33,7 @@ import {usePageConfig} from 'shared/context/pageConfig';
 
 const TIMEOUT_INTERVAL = 5000;
 
-const connector = connect(null, {
-	addAlert,
-});
+const connector = connect(null, {});
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -44,7 +42,6 @@ interface ILiferayeOverviewProps extends PropsFromRedux {
 }
 
 const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
-	addAlert,
 	dataSource: initialDataSource,
 }) => {
 	const config = usePageConfig();
@@ -74,7 +71,6 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	const dataSourceActive = dataSource.status === DataSourceStatuses.Active;
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-		addAlert,
 		groupId,
 		id,
 		onSubmit: async () => {
@@ -245,11 +241,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 								</div>
 							</label>
 
-							<CopyInputValue
-								addAlert={addAlert}
-								disabled={false}
-								value={token}
-							/>
+							<CopyInputValue disabled={false} value={token} />
 						</>
 					)}
 				</div>
@@ -316,7 +308,6 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 				title={Liferay.Language.get('assigned-properties')}
 			>
 				<AssignedPropertiesTable
-					addAlert={addAlert}
 					customColumns={[
 						{
 							accessor: 'groupsCount',

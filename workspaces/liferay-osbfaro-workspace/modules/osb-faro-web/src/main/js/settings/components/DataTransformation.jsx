@@ -11,11 +11,10 @@ import NavigationWarning from 'shared/components/NavigationWarning';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {Fragment} from 'react';
 import Sheet from 'shared/components/Sheet';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {autoCancel, hasRequest} from 'shared/util/request-decorator';
 import {compose} from 'redux';
-import {connect} from 'react-redux';
 import {fromJS, List, Map} from 'immutable';
 import {hasChanges} from 'shared/util/react';
 import {mapValues, noop, values} from 'lodash';
@@ -98,7 +97,6 @@ export class DataTransformation extends React.Component {
 	};
 
 	static propTypes = {
-		addAlert: PropTypes.func.isRequired,
 		cancelHref: PropTypes.string,
 		fileVersionId: PropTypes.oneOfType([
 			PropTypes.string,
@@ -168,7 +166,7 @@ export class DataTransformation extends React.Component {
 
 	@autoCancel
 	fetchMappings() {
-		const {addAlert, groupId} = this.props;
+		const {groupId} = this.props;
 
 		this.setState({
 			loading: true
@@ -538,6 +536,5 @@ export class DataTransformation extends React.Component {
 
 export default compose(
 	withPageConfig,
-	connect(null, {addAlert}),
 	hasRequest
 )(DataTransformation);

@@ -8,6 +8,7 @@ import {ConnectorConfig} from 'settings/components/3rd-party-connector/types';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
 import {updateConnector} from 'shared/api/connector';
 import {usePageConfig} from 'shared/context/pageConfig';
+import {addAlert} from 'shared/util/alerts';
 
 const buildSteps = (config: ConnectorConfig): Step[] => [
 	{
@@ -22,7 +23,7 @@ const buildSteps = (config: ConnectorConfig): Step[] => [
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
 				onSubmit={() => {
-					props.addAlert({
+					addAlert({
 						alertType: Alert.Types.Success,
 						message: Liferay.Language.get(
 							'the-data-source-setup-has-finished'

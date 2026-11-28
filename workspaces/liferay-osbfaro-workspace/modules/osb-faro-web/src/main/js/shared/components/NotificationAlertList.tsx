@@ -3,9 +3,8 @@ import ClayLink from '@clayui/link';
 import EmbeddedAlertList from 'shared/components/EmbeddedAlertList';
 import React from 'react';
 import TimeZoneAlert from './TimeZoneAlert';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	NotificationSubtypes,
 	NotificationTypes,
@@ -14,9 +13,7 @@ import {useRequest} from 'shared/hooks/useRequest';
 import {setUriQueryValues} from 'shared/util/url';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface INotificationAlertListProps extends PropsFromRedux {
+interface INotificationAlertListProps {
 	data: {
 		id: string;
 		modifiedTime: string;
@@ -98,8 +95,6 @@ const notificationStrategies = new Map<string, Function>([
 	],
 ]);
 
-const connector = connect(null, {addAlert});
-
 export const useNotificationsAPI = (groupId: string) => {
 	const response = useRequest({
 		dataSourceFn: ({groupId, type}) =>
@@ -114,7 +109,6 @@ export const useNotificationsAPI = (groupId: string) => {
 };
 
 const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
-	addAlert,
 	data = [],
 	groupId,
 	loading,
@@ -176,4 +170,4 @@ const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
 	);
 };
 
-export default connector(NotificationAlertList);
+export default NotificationAlertList;

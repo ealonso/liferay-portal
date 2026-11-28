@@ -25,6 +25,7 @@ import {
 	validateSalesforceDomain,
 } from 'shared/util/validators';
 import {usePageConfig} from 'shared/context/pageConfig';
+import {addAlert} from 'shared/util/alerts';
 
 /**
  * The salesforceAuthErrorMessage function aims to map all the errors returned
@@ -99,7 +100,6 @@ interface IConnectSalesforceAuthProps {
 	 * read-only and without any buttons.
 	 */
 	disabled?: boolean;
-	addAlert: any;
 	dataSource?: DataSource;
 	onCancel?: () => void;
 	onSubmit: (dataSource: DataSource) => void;
@@ -109,7 +109,6 @@ interface IConnectSalesforceAuthProps {
 }
 
 const ConnectSalesforceAuth: React.FC<IConnectSalesforceAuthProps> = ({
-	addAlert,
 	buttonProps,
 	dataSource,
 	disabled,

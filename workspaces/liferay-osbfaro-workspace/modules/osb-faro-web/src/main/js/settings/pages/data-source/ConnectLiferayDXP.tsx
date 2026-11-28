@@ -5,6 +5,7 @@ import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesfo
 import {ConnectLiferayDXPStep} from 'settings/components/liferay/steps/ConnectLiferayDXPStep';
 import {ReviewSyncedDataStep} from 'settings/components/liferay/steps/ReviewSyncedDataStep';
 import {updateLiferay} from 'shared/api/data-source';
+import {addAlert} from 'shared/util/alerts';
 
 const steps: Step[] = [
 	{
@@ -30,7 +31,7 @@ const steps: Step[] = [
 						dataSource?.sitesSelected ||
 						dataSource?.contactsSelected
 					) {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-is-now-complete,-and-you-will-begin-to-see-data-as-activities-occur-on-your-sites'
@@ -38,7 +39,7 @@ const steps: Step[] = [
 						});
 					}
 					else {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-has-finished'

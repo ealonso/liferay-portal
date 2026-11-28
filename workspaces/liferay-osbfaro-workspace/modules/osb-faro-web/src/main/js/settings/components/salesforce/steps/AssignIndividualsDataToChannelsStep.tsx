@@ -17,16 +17,15 @@ import {useWizardPage} from 'settings/components/base-page/WizardPageContext';
 import {WizardPageButtonGroup} from 'settings/components/base-page/WizardPageButtonGroup';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
+import {addAlert} from 'shared/util/alerts';
 
 interface IAssignIndividualsDataToPropertiesStepProps {
-	addAlert: Alert.AddAlert;
 	onPrev: () => void;
 	onSubmit: (dataSource: DataSource) => void;
 	updateDataSourceFn: (params: {[key: string]: any}) => Promise<any>;
 }
 
 const AssignIndividualsDataToPropertiesStep = ({
-	addAlert,
 	onPrev,
 	onSubmit,
 	updateDataSourceFn,

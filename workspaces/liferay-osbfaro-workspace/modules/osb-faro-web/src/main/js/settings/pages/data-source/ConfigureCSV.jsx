@@ -9,10 +9,9 @@ import getCN from 'classnames';
 import React from 'react';
 import Sheet from 'shared/components/Sheet';
 import TextTruncate from 'shared/components/TextTruncate';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'shared/hoc';
-import {connect} from 'react-redux';
 import {DataSource} from 'shared/util/records';
 import {hasChanges} from 'shared/util/react';
 import {PropTypes} from 'prop-types';
@@ -23,7 +22,6 @@ import withPageConfig from 'shared/hoc/WithPageConfig';
 
 class ConfigureCSV extends React.Component {
 	static propTypes = {
-		addAlert: PropTypes.func.isRequired,
 		dataSource: PropTypes.instanceOf(DataSource),
 		fileVersionId: PropTypes.oneOfType([
 			PropTypes.string,
@@ -61,7 +59,7 @@ class ConfigureCSV extends React.Component {
 	@autobind
 	handleCreateCSVSource(fieldMappings) {
 		const {
-			props: {addAlert, fileVersionId, groupId, id},
+			props: {fileVersionId, groupId, id},
 			state: {name}
 		} = this;
 
@@ -173,12 +171,9 @@ class ConfigureCSV extends React.Component {
 
 export {ConfigureCSV as ConfigureCSVTesting};
 
-const ConnectedConfigureCSV = connect(null, {addAlert})(
-	withPageConfig(ConfigureCSV)
-);
-export {ConnectedConfigureCSV as ConfigureCSV};
+const ConfigureCSVWithPageConfig = withPageConfig(ConfigureCSV);
+export {ConfigureCSVWithPageConfig as ConfigureCSV};
 
 export default compose(
-	connect(null, {addAlert}),
 	withPageConfig
 )(ConfigureCSV);

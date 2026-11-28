@@ -15,10 +15,9 @@ import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	EMAIL_ADDRESS,
@@ -41,20 +40,12 @@ const userRoleOptions = [UserRoleNames.Member, UserRoleNames.Administrator].map(
 	})
 );
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IUserListProps extends PropsFromRedux {
+interface IUserListProps {
 	currentUser: User;
 	groupId: string;
 }
 
-const UserList: React.FC<IUserListProps> = ({
-	addAlert,
-	currentUser,
-	groupId,
-}) => {
+const UserList: React.FC<IUserListProps> = ({currentUser, groupId}) => {
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
 	const {delta, filterBy, orderIOMap, page, query} = useQueryPagination({
@@ -443,7 +434,6 @@ const UserList: React.FC<IUserListProps> = ({
 	);
 };
 
-export default compose<React.ComponentType<any>>(
-	connector,
-	withSelectionProvider
-)(UserList);
+export default compose<React.ComponentType<any>>(withSelectionProvider)(
+	UserList
+);

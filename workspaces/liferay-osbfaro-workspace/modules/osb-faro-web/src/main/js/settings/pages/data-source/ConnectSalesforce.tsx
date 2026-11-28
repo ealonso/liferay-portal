@@ -6,6 +6,7 @@ import {ConnectSalesforceStep} from 'settings/components/salesforce/steps/Connec
 import {sub} from 'shared/util/lang';
 import {SyncSalesforceDataStep} from 'settings/components/salesforce/steps/SyncSalesforceDataStep';
 import {updateSalesforce} from 'shared/api/data-source';
+import {addAlert} from 'shared/util/alerts';
 
 const steps: Step[] = [
 	{
@@ -43,7 +44,7 @@ const steps: Step[] = [
 						contactsConfiguration?.get('enableAllLeads');
 
 					if (accountsEnabled || individualsEnabled) {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-is-now-complete,-and-you-will-begin-to-see-data-as-activities-occur-on-your-sites'
@@ -51,7 +52,7 @@ const steps: Step[] = [
 						});
 					}
 					else {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-has-finished'

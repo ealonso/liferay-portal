@@ -5,24 +5,15 @@ import Clipboard from 'clipboard';
 import getCN from 'classnames';
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert} from 'shared/types';
+import {addAlert} from 'shared/util/alerts';
 
 interface ICopyInputValueProps {
-	addAlert: (params: {
-		alertType: any;
-		message: string;
-		timeout?: boolean;
-	}) => any;
 	disabled?: boolean;
 	value: string;
 	title?: string;
 }
 
-const CopyInputValue = ({
-	addAlert,
-	disabled,
-	title,
-	value,
-}: ICopyInputValueProps) => {
+const CopyInputValue = ({disabled, title, value}: ICopyInputValueProps) => {
 	const [isUrlCopied, setIsUrlCopied] = useState(false);
 	const [copyTitle, setCopyTitle] = useState(
 		Liferay.Language.get('click-to-copy')

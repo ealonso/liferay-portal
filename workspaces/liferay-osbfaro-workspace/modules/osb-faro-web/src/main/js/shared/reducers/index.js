@@ -1,5 +1,4 @@
 import accounts from './accounts';
-import alerts from './alerts';
 import dataSources from './data-sources';
 import distributions from './distributions';
 import individuals from './individuals';
@@ -18,7 +17,6 @@ export default composeReducers(
 	store,
 	combineReducers({
 		accounts,
-		alerts,
 		dataSources,
 		distributions,
 		individuals,

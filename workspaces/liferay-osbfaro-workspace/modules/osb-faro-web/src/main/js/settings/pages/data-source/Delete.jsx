@@ -5,7 +5,7 @@ import BasePage from 'settings/components/base-page/BasePage';
 import DeleteDataSource from 'settings/components/DeleteDataSource';
 import getCN from 'classnames';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	compose,
@@ -34,7 +34,6 @@ const WrappedDeleteDataSource = compose(
 
 export class Delete extends React.Component {
 	static propTypes = {
-		addAlert: PropTypes.func.isRequired,
 		dataSource: PropTypes.instanceOf(DataSource).isRequired,
 		deleteDataSource: PropTypes.func.isRequired,
 		entitiesCount: PropTypes.object,
@@ -45,7 +44,6 @@ export class Delete extends React.Component {
 	@autobind
 	deleteDataSource() {
 		const {
-			addAlert,
 			dataSource: {name},
 			deleteDataSource,
 			groupId,
@@ -138,6 +136,6 @@ export class Delete extends React.Component {
 
 export default compose(
 	withDataSource,
-	connect(null, {addAlert, deleteDataSource}),
+	connect(null, {deleteDataSource}),
 	withPageConfig
 )(Delete);

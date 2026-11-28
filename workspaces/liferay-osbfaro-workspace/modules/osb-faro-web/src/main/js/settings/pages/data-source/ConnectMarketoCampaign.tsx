@@ -6,6 +6,7 @@ import {ConnectMarketoCampaignStep} from 'settings/components/marketo/steps/Conn
 import {sub} from 'shared/util/lang';
 import {SyncMarketoCampaignDataStep} from 'settings/components/marketo/steps/SyncMarketoCampaignDataStep';
 import {updateMarketoCampaign} from 'shared/api/data-source';
+import {addAlert} from 'shared/util/alerts';
 
 const steps: Step[] = [
 	{
@@ -29,10 +30,9 @@ const steps: Step[] = [
 	},
 
 	{
-		content: ({addAlert, ...props}: any) => (
+		content: ({...props}: any) => (
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
-				addAlert={addAlert}
 				onSubmit={(dataSource) => {
 					const contactsConfiguration = dataSource.provider?.get(
 						'contactsConfiguration'

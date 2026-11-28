@@ -14,7 +14,7 @@ const TOAST_TYPES = {
 interface IAlert {
 	alertType: Alert.Types;
 	id?: string;
-	message?: string;
+	message?: string | string[];
 	messageHTML?: string;
 	timeout?: boolean | number;
 }
@@ -38,7 +38,11 @@ export function addAlert({
 
 	Liferay.Util.openToast({
 		autoClose,
-		message: messageHTML ?? Liferay.Util.escapeHTML(message ?? ''),
+		message:
+			messageHTML ??
+			Liferay.Util.escapeHTML(
+				Array.isArray(message) ? message.join('') : message ?? ''
+			),
 		...(id && {renderData: {componentId: id}}),
 		type: TOAST_TYPES[alertType],
 	});

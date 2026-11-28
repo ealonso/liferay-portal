@@ -3,13 +3,9 @@ import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
 import {Alert} from 'shared/types';
 import {Text} from '@clayui/core';
+import {addAlert} from 'shared/util/alerts';
 
 interface IDisconnectDataSourceModalProps {
-	addAlert: (alert: {
-		alertType: any;
-		message: string;
-		timeout?: boolean;
-	}) => any;
 	errorMessage: string;
 	message: React.ReactNode;
 	observer: Observer;
@@ -23,7 +19,6 @@ interface IDisconnectDataSourceModalProps {
  * alert once that finishes, and shows `errorMessage` when it fails.
  */
 const DisconnectDataSourceModal: React.FC<IDisconnectDataSourceModalProps> = ({
-	addAlert,
 	errorMessage,
 	message,
 	observer,

@@ -9,7 +9,7 @@ import Form from 'shared/components/form';
 import LoadingModal from 'shared/components/modals/LoadingModal';
 import NavigationWarning from 'shared/components/NavigationWarning';
 import React, {useMemo, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert, RangeSelectors} from 'shared/types';
 import {
 	Breakdowns,
@@ -31,7 +31,6 @@ import {SortableChipTypes} from '../components/event-analysis-editor/event-analy
 import {useAttributes} from '../components/event-analysis-editor/context/attributes';
 import {useChannelContext} from 'shared/context/channel';
 import {useDataSources} from 'shared/context/dataSources';
-import {useDispatch} from 'react-redux';
 import {useModal} from '@clayui/modal';
 import {useField} from 'formik';
 import {useMutation} from '@apollo/client';
@@ -102,8 +101,6 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 		eventsURL,
 		params: {id: eventAnalysisId},
 	} = usePageConfig();
-
-	const dispatch = useDispatch();
 
 	const loadingModal = useModal();
 
@@ -177,14 +174,12 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 
 				Liferay.Util.navigate(eventsURL);
 
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Success,
-						message: Liferay.Language.get(
-							'the-analysis-was-saved-successfully'
-						),
-					})
-				);
+				addAlert({
+					alertType: Alert.Types.Success,
+					message: Liferay.Language.get(
+						'the-analysis-was-saved-successfully'
+					),
+				});
 			})
 			.catch(
 				({
@@ -200,13 +195,11 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 					const {alertType, message} =
 						ERRORS[graphQLErrors[0].messageKey];
 
-					dispatch(
-						addAlert({
-							alertType,
-							message,
-							timeout: false,
-						})
-					);
+					addAlert({
+						alertType,
+						message,
+						timeout: false,
+					});
 				}
 			);
 	};

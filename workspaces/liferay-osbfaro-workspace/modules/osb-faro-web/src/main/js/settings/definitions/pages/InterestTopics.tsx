@@ -18,10 +18,9 @@ import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {CREATE_DATE, createOrderIOMap, KEYWORD} from 'shared/util/pagination';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {getDefinitions} from 'shared/util/breadcrumbs';
@@ -37,18 +36,11 @@ import {usePageConfig} from 'shared/context/pageConfig';
 
 const INITIAL_PAGE = 1;
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IInterestTopicsProps extends PropsFromRedux {
+interface IInterestTopicsProps {
 	groupId: string;
 }
 
-const InterestTopics: React.FC<IInterestTopicsProps> = ({
-	addAlert,
-	groupId,
-}) => {
+const InterestTopics: React.FC<IInterestTopicsProps> = ({groupId}) => {
 	const config = usePageConfig();
 
 	const {currentUser, interestTopicsURL} = config;
@@ -411,7 +403,6 @@ const InterestTopics: React.FC<IInterestTopicsProps> = ({
 	);
 };
 
-export default compose<React.ComponentType<any>>(
-	connector,
-	withSelectionProvider
-)(InterestTopics);
+export default compose<React.ComponentType<any>>(withSelectionProvider)(
+	InterestTopics
+);

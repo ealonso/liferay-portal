@@ -21,7 +21,7 @@ import ClearPropertyDataModal from 'shared/components/modals/ClearPropertyDataMo
 import DeletePropertyModal from 'shared/components/modals/DeletePropertyModal';
 import UnableDeletePropertyModal from 'shared/components/modals/UnableDeletePropertyModal';
 import UserList from '../components/UserList';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert, IPaginationUnsorted} from 'shared/types';
 import {compose} from 'shared/hoc';
 import {connect, ConnectedProps} from 'react-redux';
@@ -97,7 +97,7 @@ const connector = connect(
 			'data',
 		]),
 	}),
-	{addAlert, updateDefaultChannelId}
+	{updateDefaultChannelId}
 );
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
@@ -112,7 +112,6 @@ interface IViewProps
 }
 
 const View: React.FC<IViewProps> = ({
-	addAlert,
 	channel,
 	defaultChannelId,
 	groupId,
@@ -333,7 +332,6 @@ const View: React.FC<IViewProps> = ({
 			</Card>
 			{clearDataModal.open && (
 				<ClearPropertyDataModal
-					addAlert={addAlert}
 					name={name}
 					observer={clearDataModal.observer}
 					onClose={() => clearDataModal.onOpenChange(false)}
@@ -363,7 +361,6 @@ const View: React.FC<IViewProps> = ({
 
 			{deleteModal.open && (
 				<DeletePropertyModal
-					addAlert={addAlert}
 					name={name}
 					observer={deleteModal.observer}
 					onClose={() => deleteModal.onOpenChange(false)}

@@ -19,10 +19,9 @@ import NewRequestModal from 'shared/components/modals/NewRequestModal';
 import React from 'react';
 import RequestListQuery from '../queries/RequestListQuery';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'redux';
-import {connect} from 'react-redux';
 import {
 	CREATE_DATE,
 	createOrderIOMap,
@@ -196,13 +195,11 @@ const getFilterOptionType = (filterKey: string): FilterInputType =>
 	);
 
 interface IRequestListProps {
-	addAlert: Alert.AddAlert;
 	currentUser: User;
 	timeZoneId: string;
 }
 
 const RequestList: React.FC<IRequestListProps> = ({
-	addAlert,
 	currentUser,
 	timeZoneId,
 }) => {
@@ -513,7 +510,4 @@ const RequestList: React.FC<IRequestListProps> = ({
 	);
 };
 
-export default compose<any>(
-	withSelectionProvider,
-	connect(null, {addAlert})
-)(RequestList);
+export default compose<any>(withSelectionProvider)(RequestList);

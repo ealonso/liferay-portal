@@ -2,7 +2,7 @@ import * as API from 'shared/api';
 import AddWorkspaceForm from 'shared/components/workspaces/AddWorkspaceForm';
 import BasePage from 'settings/components/base-page/BasePage';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose, withQuery} from 'shared/hoc';
 import {connect, ConnectedProps} from 'react-redux';
@@ -12,7 +12,6 @@ import {withProject} from 'shared/hoc/WithProject';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 const connector = connect(null, {
-	addAlert,
 	updateProject,
 });
 
@@ -27,7 +26,6 @@ interface IWorkspaceProps
 }
 
 export const Workspace: React.FC<IWorkspaceProps> = ({
-	addAlert,
 	emailAddressDomains,
 	groupId,
 	project,

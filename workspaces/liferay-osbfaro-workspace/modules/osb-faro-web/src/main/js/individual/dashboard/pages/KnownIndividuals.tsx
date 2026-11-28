@@ -15,9 +15,6 @@ import {
 	LAST_ACTIVITY_DATE,
 	NAME,
 } from 'shared/util/pagination';
-import {addAlert} from 'shared/actions/alerts';
-import {compose} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {individualsListColumns} from 'shared/util/table-columns';
 import {isNil} from 'lodash';
 import {IndividualTypes} from 'segment/segment-editor/dynamic/utils/constants';
@@ -30,13 +27,7 @@ import {useTimeZone} from 'shared/hooks/useTimeZone';
 import {withSelectionProvider} from 'shared/context/selection';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IKnownIndividualsProps
-	extends React.HTMLAttributes<HTMLDivElement>,
-		PropsFromRedux {
+interface IKnownIndividualsProps extends React.HTMLAttributes<HTMLDivElement> {
 	currentUser: User;
 }
 
@@ -273,4 +264,4 @@ const KnownIndividuals: React.FC<IKnownIndividualsProps> = () => {
 	);
 };
 
-export default compose<any>(connector, withSelectionProvider)(KnownIndividuals);
+export default withSelectionProvider(KnownIndividuals);
