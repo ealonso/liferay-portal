@@ -1150,7 +1150,7 @@ describe('BaseLifecycle', () => {
 		});
 	});
 
-	it('opens the default lifecycle of the channel without requesting it again', () => {
+	it('shows the default lifecycle of the channel in place, without requesting it again', () => {
 		mockedUseRequest.mockImplementation(
 			useRequestImpl({
 				lifecycle: {id: '8', name: 'Growth Hub'},
@@ -1160,7 +1160,7 @@ describe('BaseLifecycle', () => {
 
 		renderPage({});
 
-		expect(replace).toHaveBeenCalledWith('/lifecycle?lifecycleId=erc-8');
+		expect(replace).not.toHaveBeenCalled();
 		expect(
 			screen.getByRole('heading', {name: 'Growth Hub'})
 		).toBeInTheDocument();
