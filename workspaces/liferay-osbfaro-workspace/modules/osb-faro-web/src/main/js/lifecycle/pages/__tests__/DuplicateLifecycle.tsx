@@ -12,16 +12,10 @@ import {useUnsavedChangesPrompt} from 'shared/hooks/useUnsavedChangesPrompt';
 import {AccountDataStatus} from 'lifecycle/utils/types';
 import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
+import {addAlert} from 'shared/util/alerts';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
-}));
-
-const mockDispatch = jest.fn();
-
-jest.mock('react-redux', () => ({
-	...jest.requireActual('react-redux'),
-	useDispatch: () => mockDispatch,
 }));
 
 jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
@@ -30,8 +24,8 @@ jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 
 beforeEach(() => mockCurrentUser({name: 'Anneta Smith'}));
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
+jest.mock('shared/util/alerts', () => ({
+	...jest.requireActual('shared/util/alerts'),
 	addAlert: jest.fn((alert) => alert),
 }));
 
@@ -357,7 +351,7 @@ describe('DuplicateLifecycle', () => {
 			)
 		);
 
-		expect(mockDispatch).toHaveBeenCalledWith(
+		expect(addAlert).toHaveBeenCalledWith(
 			expect.objectContaining({
 				alertType: Alert.Types.Success,
 				message: expect.stringMatching(
@@ -377,7 +371,7 @@ describe('DuplicateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockDispatch).toHaveBeenCalledWith(
+			expect(addAlert).toHaveBeenCalledWith(
 				expect.objectContaining({
 					alertType: Alert.Types.Error,
 					message: expect.stringMatching(/creation process failed/i),

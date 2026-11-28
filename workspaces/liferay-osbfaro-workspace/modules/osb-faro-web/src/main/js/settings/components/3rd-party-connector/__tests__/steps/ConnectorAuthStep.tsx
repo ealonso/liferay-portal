@@ -75,7 +75,6 @@ describe('ConnectorAuthStep', () => {
 		render(
 			<WorkspacePage>
 				<ConnectorAuthStep
-					addAlert={jest.fn() as any}
 					config={buildConfig()}
 					groupId="23"
 					onNext={jest.fn()}
@@ -96,7 +95,6 @@ describe('ConnectorAuthStep', () => {
 		render(
 			<WorkspacePage>
 				<ConnectorAuthStep
-					addAlert={jest.fn() as any}
 					config={buildConfig()}
 					groupId="23"
 					onNext={onNext}
@@ -124,7 +122,6 @@ describe('ConnectorAuthStep', () => {
 		render(
 			<WorkspacePage>
 				<ConnectorAuthStep
-					addAlert={jest.fn() as any}
 					config={buildConfig()}
 					groupId="23"
 					onNext={onNext}
@@ -142,7 +139,6 @@ describe('ConnectorAuthStep', () => {
 		render(
 			<WorkspacePage>
 				<ConnectorAuthStep
-					addAlert={jest.fn() as any}
 					config={buildConfig()}
 					groupId="23"
 					onNext={jest.fn()}

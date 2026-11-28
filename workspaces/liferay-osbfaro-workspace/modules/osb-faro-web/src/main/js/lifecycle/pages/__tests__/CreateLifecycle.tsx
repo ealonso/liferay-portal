@@ -25,24 +25,18 @@ import {useUnsavedChangesPrompt} from 'shared/hooks/useUnsavedChangesPrompt';
 import {AccountDataStatus} from 'lifecycle/utils/types';
 import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
+import {addAlert} from 'shared/util/alerts';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
-}));
-
-const mockDispatch = jest.fn();
-
-jest.mock('react-redux', () => ({
-	...jest.requireActual('react-redux'),
-	useDispatch: () => mockDispatch,
 }));
 
 jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 	useLifecycleAccountData: jest.fn(),
 }));
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
+jest.mock('shared/util/alerts', () => ({
+	...jest.requireActual('shared/util/alerts'),
 	addAlert: jest.fn((alert) => alert),
 }));
 
@@ -622,7 +616,7 @@ describe('CreateLifecycle', () => {
 			screen.getByText(/an unexpected error occurred/i)
 		).toBeInTheDocument();
 		expect(screen.queryByText(/lifecycle conditions/i)).toBeNull();
-		expect(mockDispatch).toHaveBeenCalled();
+		expect(addAlert).toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole('button', {name: /reload/i}));
 
@@ -720,7 +714,7 @@ describe('CreateLifecycle', () => {
 		);
 
 		expect(navigate).not.toHaveBeenCalled();
-		expect(mockDispatch).toHaveBeenCalledWith(
+		expect(addAlert).toHaveBeenCalledWith(
 			expect.objectContaining({
 				alertType: Alert.Types.Success,
 				message: expect.stringMatching(/my lifecycle.+created/i),
@@ -746,7 +740,7 @@ describe('CreateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockDispatch).toHaveBeenCalledWith(
+			expect(addAlert).toHaveBeenCalledWith(
 				expect.objectContaining({
 					alertType: Alert.Types.Error,
 					message: expect.stringMatching(/creation process failed/i),
@@ -897,7 +891,7 @@ describe('CreateLifecycle', () => {
 			await screen.findByText(/this lifecycle name is currently in use/i)
 		).toBeInTheDocument();
 		expect(screen.getByText(/enter a unique name/i)).toBeInTheDocument();
-		expect(mockDispatch).not.toHaveBeenCalledWith(
+		expect(addAlert).not.toHaveBeenCalledWith(
 			expect.objectContaining({alertType: Alert.Types.Error})
 		);
 	});

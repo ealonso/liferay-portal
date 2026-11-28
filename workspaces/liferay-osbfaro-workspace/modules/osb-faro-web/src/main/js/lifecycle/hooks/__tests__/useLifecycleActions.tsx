@@ -9,7 +9,7 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ILifecycle} from 'shared/api/lifecycle';
 import {Provider} from 'react-redux';
@@ -18,8 +18,8 @@ import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
 import {UserRoleNames} from 'shared/util/constants';
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
+jest.mock('shared/util/alerts', () => ({
+	...jest.requireActual('shared/util/alerts'),
 	addAlert: jest.fn((payload) => ({payload, type: 'ADD_ALERT'})),
 }));
 

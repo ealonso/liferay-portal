@@ -1,7 +1,7 @@
 import * as API from 'shared/api';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {CSVType} from '../utils';
 import {DownloadStaticCSVReport} from '../DownloadStaticCSVReport';
@@ -11,7 +11,7 @@ import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
-jest.mock('shared/actions/alerts', () => ({
+jest.mock('shared/util/alerts', () => ({
 	actionTypes: {},
 	addAlert: jest.fn(() => ({
 		meta: {},

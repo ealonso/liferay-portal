@@ -9,7 +9,7 @@ import {updateProject} from 'shared/actions/projects';
 import {useRequest} from 'shared/hooks/useRequest';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 
-jest.mock('shared/actions/alerts', () => ({
+jest.mock('shared/util/alerts', () => ({
 	actionTypes: {},
 	addAlert: jest.fn(),
 }));

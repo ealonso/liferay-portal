@@ -1,7 +1,7 @@
 import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {cleanup, render} from '@testing-library/react';
 import {Project, User} from 'shared/util/records';
 import {Provider} from 'react-redux';
@@ -10,7 +10,7 @@ import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
 import {UserRoleNames} from 'shared/util/constants';
 
-jest.mock('shared/actions/alerts', () => ({
+jest.mock('shared/util/alerts', () => ({
 	actionTypes: {},
 	addAlert: jest.fn(() => ({meta: {}, payload: {}, type: 'addAlert'}))
 }));

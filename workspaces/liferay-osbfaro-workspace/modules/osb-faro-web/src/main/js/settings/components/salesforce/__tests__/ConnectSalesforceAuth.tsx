@@ -21,7 +21,6 @@ describe('ConnectSalesforceAuth', () => {
 		render(
 			<WorkspacePage>
 				<ConnectSalesforceAuth
-					addAlert={jest.fn()}
 					dataSource={
 						new DataSource({
 							credentials: Map({

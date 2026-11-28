@@ -10,7 +10,7 @@ import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
 
-jest.mock('shared/actions/alerts', () => ({
+jest.mock('shared/util/alerts', () => ({
 	actionTypes: {},
 	addAlert: jest.fn(() => ({meta: {}, payload: {}, type: 'addAlert'}))
 }));
