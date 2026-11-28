@@ -1,5 +1,5 @@
 import List from 'assets/pages/List';
-import mockStore, {mockStoreDataLDP} from 'test/mock-store';
+import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {ChannelContext} from 'shared/context/channel';
 import {
@@ -365,7 +365,7 @@ const mockLocation = (queryString: string) => {
 	});
 };
 
-const store = mockStore(mockStoreDataLDP);
+const store = mockStore(mockStoreData);
 
 // Helper: wrap List in the minimum context providers it needs.
 

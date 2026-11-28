@@ -1,5 +1,5 @@
 import * as data from 'test/data';
-import mockStore, {mockStoreDataLDP} from 'test/mock-store';
+import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import UsageOverviewExternal from '../UsageOverviewExternal';
 import {fromJS} from 'immutable';
@@ -84,7 +84,7 @@ describe('UsageOverviewExternal', () => {
 describe('UsageOverviewExternal when the subscription is LDP', () => {
 	it('should render the "View Your Workspace Metrics" title', () => {
 		const {getByText} = render(
-			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreDataLDP)} />
+			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreData)} />
 		);
 
 		expect(getByText(/^view your workspace metrics$/i)).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('UsageOverviewExternal when the subscription is LDP', () => {
 		mockCurrentUser();
 
 		const {getByText} = render(
-			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreDataLDP)} />
+			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreData)} />
 		);
 
 		expect(getByText(/^go to liferay one$/i)).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe('UsageOverviewExternal when the subscription is LDP', () => {
 
 	it('should not render the "SaaS plan usage" description', () => {
 		const {queryByText} = render(
-			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreDataLDP)} />
+			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreData)} />
 		);
 
 		expect(
@@ -112,7 +112,7 @@ describe('UsageOverviewExternal when the subscription is LDP', () => {
 
 	it('should redact the metric titles in the "Sites and Users" section', () => {
 		const {container, queryByRole} = render(
-			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreDataLDP)} />
+			<WrappedComponent {...defaultProps} ldpEnabled store={mockStore(mockStoreData)} />
 		);
 
 		expect(

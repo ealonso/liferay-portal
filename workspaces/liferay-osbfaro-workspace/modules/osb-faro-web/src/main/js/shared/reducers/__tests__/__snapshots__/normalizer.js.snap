@@ -1,38 +1,3 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Normalizer Reducer should update store with normalized entities 1`] = `
-Immutable.Map {
-  "projects": Immutable.Map {
-    "15": Immutable.Record {
-      "data": Immutable.Record {
-        "accountKey": null,
-        "accountName": "",
-        "corpProjectName": "",
-        "corpProjectUuid": null,
-        "faroSubscription": Immutable.Map {},
-        "friendlyURL": null,
-        "groupId": null,
-        "incidentReportEmailAddresses": Immutable.List [],
-        "ldpEnabled": false,
-        "name": "",
-        "ownerEmailAddress": "",
-        "recommendationsEnabled": false,
-        "salesforceAccountId": null,
-        "serverLocation": null,
-        "state": null,
-        "stateStartDate": null,
-        "timeZone": Immutable.Record {
-          "country": "UTC",
-          "displayTimeZone": "(UTC) UTC",
-          "timeZoneId": "UTC",
-        },
-        "url": null,
-        "userId": null,
-      },
-      "error": false,
-      "errorStatus": null,
-      "loading": false,
-    },
-  },
-}
-`;
+exports[`Normalizer Reducer should update store with normalized entities 1`] = `Immutable.Map {}`;

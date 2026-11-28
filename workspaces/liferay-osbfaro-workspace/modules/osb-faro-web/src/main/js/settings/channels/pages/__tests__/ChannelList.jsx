@@ -1,11 +1,10 @@
 import * as API from 'shared/api';
 import * as data from 'test/data';
 import ChannelList from '../ChannelList';
-import mockStore, {mockStoreData} from 'test/mock-store';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import {cleanup, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {TimeZone} from 'shared/util/records';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
@@ -15,9 +14,11 @@ const defaultProps = {
 	groupId: '23'
 };
 
-const Wrapper = ({children, store = mockStore()}) => (
+const Wrapper = ({children, project, store = mockStore()}) => (
 	<Provider store={store}>
-		<WorkspacePage friendlyURL='/properties'>{children}</WorkspacePage>
+		<WorkspacePage friendlyURL='/properties' project={project}>
+			{children}
+		</WorkspacePage>
 	</Provider>
 );
 
@@ -135,12 +136,9 @@ describe('ChannelList', () => {
 
 		render(
 			<Wrapper
-				store={mockStore(
-					mockStoreData.setIn(
-						['projects', '23', 'data', 'timeZone'],
-						new TimeZone({timeZoneId: 'America/Recife'})
-					)
-				)}
+				project={data.mockProject('23', {
+					timeZone: {timeZoneId: 'America/Recife'}
+				})}
 			>
 				<ChannelList {...defaultProps} />
 			</Wrapper>

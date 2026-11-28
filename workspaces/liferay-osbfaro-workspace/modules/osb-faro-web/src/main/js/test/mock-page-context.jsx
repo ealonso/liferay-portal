@@ -3,7 +3,7 @@ import path from 'path';
 import React from 'react';
 import {buildConfig} from 'shared/util/config';
 import {LanguageIds} from 'shared/util/constants';
-import {mockUser} from './data';
+import {mockProject, mockUser} from './data';
 import {PageConfigProvider} from 'shared/context/pageConfig';
 
 const MODULES_DIR = path.resolve(__dirname, '../../../../..');
@@ -62,6 +62,11 @@ export function mockPageConfig({
 	ldpEnabled = false,
 	navigationItems = null,
 	params = {},
+	project = mockProject(groupId, {
+		faroSubscription: {name: 'Liferay Data Platform (Private Beta)'},
+		recommendationsEnabled: true,
+		stateStartDate: 1531263666366,
+	}),
 	...otherProps
 } = {}) {
 	return buildConfig({
@@ -74,6 +79,7 @@ export function mockPageConfig({
 		navigationItems,
 		pageURLs: PAGE_URLS,
 		params,
+		project,
 	});
 }
 

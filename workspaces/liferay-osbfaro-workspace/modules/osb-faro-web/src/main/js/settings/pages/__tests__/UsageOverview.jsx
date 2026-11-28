@@ -24,9 +24,9 @@ const defaultProps = {
 	)
 };
 
-const WrappedComponent = props => (
+const WrappedComponent = ({project, ...props}) => (
 	<Provider store={mockStore()}>
-		<WorkspacePage channelId='456' groupId='2000'>
+		<WorkspacePage channelId='456' groupId='2000' project={project}>
 			<UsageOverview {...props} />
 		</WorkspacePage>
 	</Provider>

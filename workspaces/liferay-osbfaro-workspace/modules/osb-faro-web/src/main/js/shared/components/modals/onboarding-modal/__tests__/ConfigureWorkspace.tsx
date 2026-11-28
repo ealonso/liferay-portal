@@ -1,22 +1,14 @@
 import ConfigureWorkspace from '../ConfigureWorkspace';
-import mockStore from 'test/mock-store';
 import React from 'react';
 import {cleanup, render, screen} from '@testing-library/react';
-import {fromJS} from 'immutable';
 import {noop} from 'lodash';
-import {Provider} from 'react-redux';
-import {updateProject} from 'shared/actions/projects';
+import * as API from 'shared/api';
 import {useRequest} from 'shared/hooks/useRequest';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/util/alerts', () => ({
 	actionTypes: {},
 	addAlert: jest.fn(),
-}));
-
-jest.mock('shared/actions/projects', () => ({
-	actionTypes: {},
-	updateProject: jest.fn(),
 }));
 
 jest.mock('shared/hooks/useRequest', () => ({
@@ -30,33 +22,23 @@ const mockProject = {
 	groupId: mockGroupId,
 	incidentReportEmailAddresses: [],
 	name: 'Foo Project',
-	timeZoneId: 'UTC',
+	timeZone: {timeZoneId: 'UTC'},
 };
 
-const defaultStore = mockStore(
-	fromJS({
-		projects: {
-			[mockGroupId]: {
-				data: mockProject,
-			},
-		},
-	})
-);
-
-const WrapperComponent = ({store = defaultStore, ...props}: any) => (
-	<Provider store={store}>
+const WrapperComponent = (props: any) => (
+	<WorkspacePage project={mockProject}>
 		<ConfigureWorkspace
 			groupId={mockGroupId}
 			onClose={noop}
 			onNext={noop}
 			{...props}
 		/>
-	</Provider>
+	</WorkspacePage>
 );
 
 describe('ConfigureWorkspace', () => {
 	beforeEach(() => {
-		(updateProject as jest.Mock).mockReturnValue(Promise.resolve());
+		(API.projects.update as jest.Mock).mockReturnValue(Promise.resolve());
 
 		mockCurrentUser();
 
@@ -69,21 +51,13 @@ describe('ConfigureWorkspace', () => {
 	afterEach(cleanup);
 
 	it('renders', async () => {
-		const {container} = render(
-			<WorkspacePage>
-				<WrapperComponent />
-			</WorkspacePage>
-		);
+		const {container} = render(<WrapperComponent />);
 
 		expect(container).toMatchSnapshot();
 	});
 
 	it('should have the next button enabled by default', async () => {
-		render(
-			<WorkspacePage>
-				<WrapperComponent />
-			</WorkspacePage>
-		);
+		render(<WrapperComponent />);
 
 		expect(
 			screen.getByText(/^next$/i).closest('button')

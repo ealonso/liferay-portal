@@ -3,16 +3,17 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import {Provider} from 'react-redux';
 import {fireEvent, render, screen} from '@testing-library/react';
-import {fromJS} from 'immutable';
 import {MockedProvider} from '@apollo/client/testing';
 import {PLANS} from 'shared/util/subscriptions';
+import {mockProject} from 'test/data';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('HelpWidget', () => {
 	it('should render', () => {
 		const {getByRole} = render(
-			<Provider store={mockStore()}>
+			<Provider store={mockStore()}><WorkspacePage>
 				<HelpWidget />
-			</Provider>
+			</WorkspacePage></Provider>
 		);
 
 		expect(getByRole('button', {name: /^help$/i})).toBeInTheDocument();
@@ -20,29 +21,26 @@ describe('HelpWidget', () => {
 
 	it('should render a dropdown', () => {
 		const {getByText} = render(
-			<Provider store={mockStore()}>
+			<Provider store={mockStore()}><WorkspacePage>
 				<HelpWidget />
-			</Provider>
+			</WorkspacePage></Provider>
 		);
 
 		expect(getByText(/^report an issue$/i)).toBeTruthy();
 	});
 
 	it('should open the report an issue modal on the basic plan', async () => {
-		const store = mockStore(
-			fromJS({
-				projects: {
-					'23': {data: {faroSubscription: {name: PLANS.basic.name}}}
-				}
-			})
-		);
-
 		render(
-			<Provider store={store}>
+			<Provider store={mockStore()}>
+				<WorkspacePage
+					project={mockProject('23', {
+						faroSubscription: {name: PLANS.basic.name}
+					})}
+				>
 				<MockedProvider>
 					<HelpWidget groupId='23' />
 				</MockedProvider>
-			</Provider>
+			</WorkspacePage></Provider>
 		);
 
 		expect(screen.queryByRole('dialog')).toBeNull();

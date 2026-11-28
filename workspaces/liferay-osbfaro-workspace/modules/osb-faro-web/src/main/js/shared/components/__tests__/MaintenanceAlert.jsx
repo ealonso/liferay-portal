@@ -1,20 +1,10 @@
 import * as data from 'test/data';
 import React from 'react';
 import {cleanup, render} from '@testing-library/react';
-import {MaintenanceAlert, mapState} from '../MaintenanceAlert';
-import {mockStoreData} from 'test/mock-store';
-import {Project, RemoteData} from 'shared/util/records';
+import PageMaintenanceAlert, {MaintenanceAlert} from '../MaintenanceAlert';
+import {Project} from 'shared/util/records';
 import {ProjectStates} from 'shared/util/constants';
-
-const store = mockStoreData.setIn(
-	['projects', '23'],
-	new RemoteData({
-		data: data.getImmutableMock(Project, data.mockProject, '23', {
-			state: ProjectStates.Scheduled,
-			stateStartDate: data.getTimestamp()
-		})
-	})
-);
+import {WorkspacePage} from 'test/mock-page-context';
 
 const mockProject = data.getImmutableMock(Project, data.mockProject, '23', {
 	state: ProjectStates.Scheduled,
@@ -59,23 +49,36 @@ describe('MaintenanceAlert', () => {
 	});
 });
 
-describe('mapState', () => {
-	it('should map store state to props', () => {
-		const result = mapState(store, {groupId: '23'});
+describe('the maintenance alert of the page', () => {
+	afterEach(cleanup);
 
-		expect(result).toHaveProperty('project');
-		expect(result).toHaveProperty('groupId', '23');
-		expect(result).toHaveProperty('alertDismissed', false);
+	const stateStartDate = Date.parse('2026-06-10T14:30:00Z');
+
+	const project = data.mockProject('23', {
+		state: ProjectStates.Scheduled,
+		stateStartDate
 	});
 
-	it('should mark the alert dismissed for the maintenance the user closed', () => {
-		const project = store.getIn(['projects', '23', 'data']);
+	it('shows the maintenance scheduled for the workspace', () => {
+		const {getByText} = render(
+			<WorkspacePage project={project}>
+				<PageMaintenanceAlert />
+			</WorkspacePage>
+		);
 
-		const result = mapState(store, {
-			dismissedAlerts: {maintenanceDate: String(project.stateStartDate)},
-			groupId: '23'
-		});
+		expect(getByText(/Scheduled Maintenance/)).toBeInTheDocument();
+	});
 
-		expect(result).toHaveProperty('alertDismissed', true);
+	it('hides the maintenance the user closed', () => {
+		const {queryByText} = render(
+			<WorkspacePage
+				dismissedAlerts={{maintenanceDate: String(stateStartDate)}}
+				project={project}
+			>
+				<PageMaintenanceAlert />
+			</WorkspacePage>
+		);
+
+		expect(queryByText(/Scheduled Maintenance/)).toBeNull();
 	});
 });

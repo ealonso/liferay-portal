@@ -2,7 +2,11 @@ import * as data from 'test/data';
 import {range} from 'lodash';
 import {TimeZone} from 'shared/util/records';
 
+export const configure = jest.fn(() => Promise.resolve(data.mockProject()));
+
 export const create = jest.fn(() => Promise.resolve(data.mockProject()));
+
+export const createTrial = jest.fn(() => Promise.resolve(data.mockProject()));
 
 export const fetch = jest.fn(() => Promise.resolve(data.mockProject()));
 
@@ -41,3 +45,5 @@ export const search = jest.fn(() =>
 );
 
 export const fetchFeatureUsages = jest.fn(() => Promise.resolve({}));
+
+export const update = jest.fn(() => Promise.resolve(data.mockProject()));

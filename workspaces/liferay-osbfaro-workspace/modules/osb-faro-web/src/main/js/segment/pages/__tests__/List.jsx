@@ -1,7 +1,7 @@
 import * as API from 'shared/api';
 import * as data from 'test/data';
 import List from '../List';
-import mockStore, {mockStoreData, mockStoreDataLDP} from 'test/mock-store';
+import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {act} from '@testing-library/react';
 import {ChannelContext} from 'shared/context/channel';
@@ -24,7 +24,7 @@ const MOCK_UNASSIGNED_SEGMENTS_CONTEXT = {
 
 const DefaultComponent = ({
 	ldpEnabled = true,
-	storeData = mockStoreDataLDP,
+	storeData = mockStoreData,
 	...otherProps
 }) => (
 	<Provider store={mockStore(storeData)}>

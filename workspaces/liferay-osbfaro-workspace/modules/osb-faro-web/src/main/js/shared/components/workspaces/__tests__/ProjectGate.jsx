@@ -17,43 +17,42 @@ jest.mock(
 
 jest.mock('shared/pages/WorkspaceNotFound', () => () => 'WorkspaceNotFound');
 
-import * as API from 'shared/api';
-import mockStore from 'test/mock-store';
 import ProjectGate from '../ProjectGate';
 import React from 'react';
-import {Provider} from 'react-redux';
+import {mockProject} from 'test/data';
 import {ProjectStates} from 'shared/util/constants';
 import {render, screen} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 
-const renderGate = (groupId) =>
+const renderGate = (project) =>
 	render(
-		<Provider store={mockStore()}>
-			<ProjectGate groupId={groupId}>{'workspace page'}</ProjectGate>
-		</Provider>
+		<WorkspacePage project={project}>
+			<ProjectGate>{'workspace page'}</ProjectGate>
+		</WorkspacePage>
 	);
 
 describe('ProjectGate', () => {
-	it.each([
-		['23', 'ready'],
-		['27', 'scheduled'],
-	])('renders the page for the %s workspace (%s)', (groupId) => {
-		renderGate(groupId);
+	it.each([ProjectStates.Ready, ProjectStates.Scheduled])(
+		'renders the page of a %s workspace',
+		(state) => {
+			renderGate(mockProject('23', {state}));
 
-		expect(screen.getByText('workspace page')).toBeInTheDocument();
-	});
+			expect(screen.getByText('workspace page')).toBeInTheDocument();
+		}
+	);
 
 	it('renders the success display while the workspace is being created', () => {
-		renderGate('24');
+		renderGate(mockProject('23', {state: ProjectStates.NotReady}));
 
 		expect(screen.getByText('SuccessDisplay')).toBeInTheDocument();
 	});
 
 	it.each([
-		['25', ProjectStates.Maintenance],
-		['26', ProjectStates.Unavailable],
-		['29', ProjectStates.Deactivated],
-	])('renders the error display for the %s workspace (%s)', (groupId, state) => {
-		renderGate(groupId);
+		ProjectStates.Maintenance,
+		ProjectStates.Unavailable,
+		ProjectStates.Deactivated,
+	])('renders the error display of a %s workspace', (state) => {
+		renderGate(mockProject('23', {state}));
 
 		expect(
 			screen.getByText(`WorkspacesErrorDisplay ${state}`)
@@ -61,20 +60,14 @@ describe('ProjectGate', () => {
 	});
 
 	it('renders the activating display while the workspace is activating', () => {
-		renderGate('28');
+		renderGate(mockProject('23', {state: ProjectStates.Activating}));
 
 		expect(screen.getByText('ActivatingDisplay')).toBeInTheDocument();
 	});
 
-	it('renders WorkspaceNotFound when the workspace cannot be loaded', async () => {
-		API.projects.fetch.mockReturnValueOnce(
-			Promise.reject({message: 'foo rejection from server'})
-		);
+	it('renders WorkspaceNotFound when the page has no workspace', () => {
+		renderGate(null);
 
-		renderGate('23');
-
-		expect(
-			await screen.findByText('WorkspaceNotFound')
-		).toBeInTheDocument();
+		expect(screen.getByText('WorkspaceNotFound')).toBeInTheDocument();
 	});
 });

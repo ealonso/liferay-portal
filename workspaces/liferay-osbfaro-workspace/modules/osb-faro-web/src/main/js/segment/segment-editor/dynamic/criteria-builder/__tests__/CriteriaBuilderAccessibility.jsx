@@ -12,6 +12,7 @@ import {Map} from 'immutable';
 import {MockedProvider} from '@apollo/client/testing';
 import {mockPreferenceReq} from 'test/graphql-data';
 import {Provider} from 'react-redux';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const makeRow = (rowId, propertyName) => ({
 	operatorName: 'eq',
@@ -45,7 +46,7 @@ describe('CriteriaBuilder accessibility', () => {
 	it('should have no axe violations in the groups, rows and operators', async () => {
 		const {container} = render(
 			<ApolloProvider client={client}>
-				<Provider store={mockStore()}>
+				<Provider store={mockStore()}><WorkspacePage>
 					<MockedProvider mocks={[mockPreferenceReq()]}>
 						<DndProvider backend={HTML5Backend}>
 							<CriteriaBuilder
@@ -56,7 +57,7 @@ describe('CriteriaBuilder accessibility', () => {
 							/>
 						</DndProvider>
 					</MockedProvider>
-				</Provider>
+				</WorkspacePage></Provider>
 			</ApolloProvider>
 		);
 

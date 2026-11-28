@@ -94,10 +94,14 @@ const renderGate = (
 	{
 		channelId = '',
 		groupId = '23',
+		project = data.mockProject(Number(groupId), {
+			state: ProjectStates.Ready,
+		}),
 		selectedChannel = null,
 	}: {
 		channelId?: string;
 		groupId?: string;
+		project?: {[key: string]: unknown} | null;
 		selectedChannel?: Channel | null;
 	} = {}
 ) =>
@@ -108,7 +112,11 @@ const renderGate = (
 					cache={new InMemoryCache({addTypename: false})}
 					mocks={[mockDataSourcesReq()]}
 				>
-					<WorkspacePage channelId={channelId} groupId={groupId}>
+					<WorkspacePage
+						channelId={channelId}
+						groupId={groupId}
+						project={project}
+					>
 						<WorkspaceGate>{children}</WorkspaceGate>
 					</WorkspacePage>
 				</MockedProvider>
@@ -127,16 +135,6 @@ describe('WorkspaceGate', () => {
 			.mockReturnValue(Promise.resolve({items: CHANNELS}));
 		(API.individualSegment.searchUnassigned as jest.Mock).mockReturnValue(
 			Promise.resolve({items: [], total: 0})
-		);
-		(API.projects.fetch as jest.Mock).mockImplementation(({groupId}) =>
-			Promise.resolve(
-				data.mockProject(groupId, {
-					state:
-						groupId === '25'
-							? ProjectStates.Maintenance
-							: ProjectStates.Ready,
-				})
-			)
 		);
 	});
 
@@ -235,7 +233,10 @@ describe('WorkspaceGate', () => {
 	});
 
 	it('renders the project state screen when the workspace is not ready', async () => {
-		renderGate(<SegmentsList />, {channelId: '1', groupId: '25'});
+		renderGate(<SegmentsList />, {
+			channelId: '1',
+			project: data.mockProject(23, {state: ProjectStates.Maintenance}),
+		});
 
 		expect(
 			await screen.findByText(/WorkspacesErrorDisplay/)
@@ -244,25 +245,18 @@ describe('WorkspaceGate', () => {
 	});
 
 	it('renders the activating screen while the workspace is being set up', async () => {
-		(API.projects.fetch as jest.Mock).mockImplementation(({groupId}) =>
-			Promise.resolve(
-				data.mockProject(groupId, {state: ProjectStates.Activating})
-			)
-		);
-
-		renderGate(<SegmentsList />, {channelId: '1', groupId: '26'});
+		renderGate(<SegmentsList />, {
+			channelId: '1',
+			project: data.mockProject(23, {state: ProjectStates.Activating}),
+		});
 
 		expect(
 			await screen.findByText('ActivatingDisplay')
 		).toBeInTheDocument();
 	});
 
-	it('renders WorkspaceNotFound when the workspace cannot be loaded', async () => {
-		(API.projects.fetch as jest.Mock).mockReturnValue(
-			Promise.reject({status: 404})
-		);
-
-		renderGate(<SegmentsList />, {channelId: '1', groupId: '27'});
+	it('renders WorkspaceNotFound when the page has no workspace', async () => {
+		renderGate(<SegmentsList />, {channelId: '1', project: null});
 
 		expect(
 			await screen.findByText('WorkspaceNotFound')
@@ -270,7 +264,10 @@ describe('WorkspaceGate', () => {
 	});
 
 	it('does not load the channels until the workspace is ready', async () => {
-		renderGate(<SegmentsList />, {channelId: '1', groupId: '25'});
+		renderGate(<SegmentsList />, {
+			channelId: '1',
+			project: data.mockProject(23, {state: ProjectStates.Maintenance}),
+		});
 
 		await screen.findByText(/WorkspacesErrorDisplay/);
 

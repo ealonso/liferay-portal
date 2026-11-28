@@ -1,13 +1,12 @@
 import * as pedantic from 'test/pedantic';
-import mockStore from 'test/mock-store';
 import React from 'react';
 import TimeZoneSelectionModal from '../TimeZoneSelectionModal';
 import {cleanup, fireEvent, screen, waitFor} from '@testing-library/react';
-import {fromJS} from 'immutable';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
-import {Provider} from 'react-redux';
+import {mockProject} from 'test/data';
 import {renderModal} from 'test/render-modal';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/util/date', () => ({
 	...jest.requireActual('shared/util/date'),
@@ -21,19 +20,7 @@ const DefaultComponent = ({
 	timeZone = {timeZoneId: 'UTC'},
 	...props
 }) => (
-	<Provider
-		store={mockStore(
-			fromJS({
-				projects: {
-					[mockGroupId]: {
-						data: {
-							timeZone
-						}
-					}
-				}
-			})
-		)}
-	>
+	<WorkspacePage project={mockProject(mockGroupId, {timeZone})}>
 		<MockedProvider
 			cache={
 				new InMemoryCache({
@@ -50,7 +37,7 @@ const DefaultComponent = ({
 				{...props}
 			/>
 		</MockedProvider>
-	</Provider>
+	</WorkspacePage>
 );
 
 const renderTimeZoneModal = props =>

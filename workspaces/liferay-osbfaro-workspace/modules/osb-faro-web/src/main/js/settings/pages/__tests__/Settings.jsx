@@ -1,8 +1,6 @@
-import * as API from 'shared/api';
 import * as data from 'test/data';
-import mockStore, {mockStoreData, mockStoreDataLDP} from 'test/mock-store';
+import mockStore from 'test/mock-store';
 import React from 'react';
-import {fromJS} from 'immutable';
 import {InMemoryCache} from '@apollo/client';
 import {mockDataSourcesReq} from 'test/graphql-data';
 import {MockedProvider} from '@apollo/client/testing';
@@ -18,14 +16,9 @@ import {mockCurrentUser} from 'test/mock-page-context';
 
 jest.mock('../../../fragments/PageApp', () => ({children}) => children);
 
-const mockStoreDataSaaS = mockStoreData.setIn(
-	['projects', '23', 'data', 'faroSubscription'],
-	fromJS({name: SubscriptionNames.LiferaySaasEnterprisePlan})
-);
-
-const renderUsagePage = (App, store, ldpEnabled = false) =>
+const renderUsagePage = (App, project, ldpEnabled = false) =>
 	render(
-		<Provider store={store}>
+		<Provider store={mockStore()}>
 			<MockedProvider
 				cache={new InMemoryCache({addTypename: false})}
 				mocks={[
@@ -39,26 +32,28 @@ const renderUsagePage = (App, store, ldpEnabled = false) =>
 					])
 				]}
 			>
-				<WorkspacePage channelId='' groupId='23' ldpEnabled={ldpEnabled}>
+				<WorkspacePage
+					channelId=''
+					groupId='23'
+					ldpEnabled={ldpEnabled}
+					project={project}
+				>
 					<App channelId='' groupId='23' pageURLs={{}} />
 				</WorkspacePage>
 			</MockedProvider>
 		</Provider>
 	);
 
+const mockSubscriptionProject = (name) =>
+	data.mockProject('23', {faroSubscription: {name}});
+
 describe('Settings usage page', () => {
 	beforeEach(() => {
 		mockCurrentUser();
 	});
 
-	afterEach(() => {
-		API.projects.fetch.mockImplementation(() =>
-			Promise.resolve(data.mockProject())
-		);
-	});
-
 	it('should render the classic Usage Overview page', async () => {
-		renderUsagePage(UsageApp, mockStore());
+		renderUsagePage(UsageApp, data.mockProject('23'));
 
 		expect(
 			await screen.findByTestId('subscription-details')
@@ -66,17 +61,13 @@ describe('Settings usage page', () => {
 	});
 
 	it('should render the external Usage Overview page for an LDP project', async () => {
-		API.projects.fetch.mockReturnValue(
-			Promise.resolve(
-				data.mockProject('23', {
-					faroSubscription: fromJS({
-						name: SubscriptionNames.LiferayDataPlatformPrivateBeta
-					})
-				})
-			)
+		renderUsagePage(
+			UsageExternalApp,
+			mockSubscriptionProject(
+				SubscriptionNames.LiferayDataPlatformPrivateBeta
+			),
+			true
 		);
-
-		renderUsagePage(UsageExternalApp, mockStore(mockStoreDataLDP), true);
 
 		expect(
 			await screen.findByText(/^view your workspace metrics$/i)
@@ -84,17 +75,10 @@ describe('Settings usage page', () => {
 	});
 
 	it('should render the external Usage Overview page for a SaaS project', async () => {
-		API.projects.fetch.mockReturnValue(
-			Promise.resolve(
-				data.mockProject('23', {
-					faroSubscription: fromJS({
-						name: SubscriptionNames.LiferaySaasEnterprisePlan
-					})
-				})
-			)
+		renderUsagePage(
+			UsageExternalApp,
+			mockSubscriptionProject(SubscriptionNames.LiferaySaasEnterprisePlan)
 		);
-
-		renderUsagePage(UsageExternalApp, mockStore(mockStoreDataSaaS));
 
 		expect(
 			await screen.findByText(/^view your saas project metrics$/i)

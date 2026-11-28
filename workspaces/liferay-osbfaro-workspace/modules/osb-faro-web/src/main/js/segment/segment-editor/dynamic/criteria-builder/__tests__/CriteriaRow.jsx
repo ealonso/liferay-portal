@@ -13,14 +13,15 @@ import {MockedProvider} from '@apollo/client/testing';
 import {mockPreferenceReq} from 'test/graphql-data';
 import {Provider} from 'react-redux';
 import {ReferencedObjectsContext} from '../../context/referencedObjects';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const WrapperComponent = ({children}) => (
 	<ApolloProvider client={client}>
-		<Provider store={mockStore()}>
+		<Provider store={mockStore()}><WorkspacePage>
 			<MockedProvider mocks={[mockPreferenceReq()]}>
 				{children}
 			</MockedProvider>
-		</Provider>
+		</WorkspacePage></Provider>
 	</ApolloProvider>
 );
 

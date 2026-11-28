@@ -1,9 +1,8 @@
 import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {addAlert} from 'shared/util/alerts';
 import {cleanup, render} from '@testing-library/react';
-import {Project, User} from 'shared/util/records';
+import {User} from 'shared/util/records';
 import {Provider} from 'react-redux';
 import {Workspace} from '../Workspace';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -16,15 +15,13 @@ jest.mock('shared/util/alerts', () => ({
 }));
 
 const defaultProps = {
-	addAlert,
 	emailAddressDomains: ['liferay.com'],
-	groupId: '23',
-	project: new Project(data.mockProject())
+	groupId: '23'
 };
 
 const DefaultComponent = props => (
 	<Provider store={mockStore()}>
-		<WorkspacePage>
+		<WorkspacePage project={data.mockProject()}>
 			<Workspace {...defaultProps} {...props} />
 		</WorkspacePage>
 	</Provider>

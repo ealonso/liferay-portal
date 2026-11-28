@@ -7,12 +7,11 @@ import DataSourceList, {
 	StatusRenderer,
 	typeFormatter
 } from '../DataSourceList';
-import mockStore, {mockStoreData} from 'test/mock-store';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import {DataSourceStates, DataSourceTypes} from 'shared/util/constants';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {TimeZone} from 'shared/util/records';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('DataSourceList exports', () => {
@@ -265,15 +264,13 @@ describe('DataSourceList', () => {
 		);
 
 		render(
-			<Provider
-				store={mockStore(
-					mockStoreData.setIn(
-						['projects', '23', 'data', 'timeZone'],
-						new TimeZone({timeZoneId: 'America/Recife'})
-					)
-				)}
-			>
-				<WorkspacePage friendlyURL='/data-sources'>
+			<Provider store={mockStore()}>
+				<WorkspacePage
+					friendlyURL='/data-sources'
+					project={data.mockProject('23', {
+						timeZone: {timeZoneId: 'America/Recife'}
+					})}
+				>
 					<DataSourceList />
 				</WorkspacePage>
 			</Provider>
