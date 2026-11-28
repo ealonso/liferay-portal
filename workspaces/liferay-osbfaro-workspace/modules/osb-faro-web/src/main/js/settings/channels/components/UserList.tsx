@@ -15,13 +15,11 @@ import {ActionTypes} from 'shared/context/selection';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose, withPaginationBar, withToolbar} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {createOrderIOMap, NAME} from 'shared/util/pagination';
 import {get} from 'lodash';
 import {getPluralMessage} from 'shared/util/lang';
 import {IPaginationUnsorted} from 'shared/types';
 import {OrderedMap} from 'immutable';
-import {RootState} from 'shared/store';
 import {SelectionProvider} from 'shared/context/selection';
 import {Sizes} from 'shared/util/constants';
 import {useModal} from '@clayui/modal';
@@ -30,6 +28,7 @@ import {User} from 'shared/util/records';
 import {useRequest} from 'shared/hooks/useRequest';
 import {usersListColumns} from 'shared/util/table-columns';
 import {withEmpty} from 'cerebro-shared/hocs/utils';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 const ListComponent = compose<any>(
 	withToolbar(),
@@ -72,22 +71,8 @@ const UserListNav: React.FC<{
 		</Nav.Item>
 	</Nav>
 );
-const connector = connect(
-	(store: RootState, {groupId}: {groupId: string}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId',
-		]),
-	}),
-	{addAlert}
-);
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IUserListProps extends PropsFromRedux, IPaginationUnsorted {
+interface IUserListProps extends IWithTimeZoneIdProps, IPaginationUnsorted {
 	authorized: boolean;
 	groupId: string;
 	id: string;
@@ -477,4 +462,4 @@ const UserList: React.FC<IUserListProps> = ({
 	);
 };
 
-export default connector(UserList);
+export default withTimeZoneId(UserList);

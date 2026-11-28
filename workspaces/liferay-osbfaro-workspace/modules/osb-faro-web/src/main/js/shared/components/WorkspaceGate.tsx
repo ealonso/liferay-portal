@@ -72,7 +72,7 @@ const WorkspaceGate: React.FC<IWorkspaceGateProps> = ({children}) => {
 	const {groupId = ''} = usePageConfig();
 
 	return (
-		<ProjectGate groupId={groupId}>
+		<ProjectGate>
 			<ChannelGate groupId={groupId}>{children}</ChannelGate>
 		</ProjectGate>
 	);

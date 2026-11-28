@@ -5,27 +5,18 @@ import Form from 'shared/components/form';
 import Loading, {Align} from 'shared/components/Loading';
 import React, {useRef, useState} from 'react';
 import TimeZonePicker from 'shared/components/form/TimeZonePicker';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	formatDateToTimeZone,
 	formatUTCDate,
 	getDateNow,
 	TIME_FORMAT,
 } from 'shared/util/date';
-import {RootState} from 'shared/store';
-import {TimeZone} from 'shared/util/records';
 import type {Observer} from '@clayui/modal/lib/types';
+import {TimeZone} from 'shared/util/records';
+import {usePageConfig} from 'shared/context/pageConfig';
 import worldMapURL from '../../../../images/backgrounds/world_map.svg?url';
 
-const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
-	timeZone: new TimeZone(
-		store.getIn(['projects', groupId, 'data', 'timeZone'])
-	),
-}));
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface ITimeZoneSelectionModal extends PropsFromRedux {
+interface ITimeZoneSelectionModal {
 	groupId: string;
 	notificationId: string;
 	observer: Observer;
@@ -37,8 +28,11 @@ const TimeZoneSelectionModal: React.FC<ITimeZoneSelectionModal> = ({
 	notificationId,
 	observer,
 	onClose,
-	timeZone,
 }) => {
+	const {project} = usePageConfig();
+
+	const timeZone = new TimeZone(project.timeZone);
+
 	const _formRef = useRef<any>(null);
 	const [currentTime, setCurrentTime] = useState(
 		formatUTCDate(getDateNow(), TIME_FORMAT)
@@ -171,4 +165,4 @@ const TimeZoneSelectionModal: React.FC<ITimeZoneSelectionModal> = ({
 	);
 };
 
-export default connector(TimeZoneSelectionModal);
+export default TimeZoneSelectionModal;

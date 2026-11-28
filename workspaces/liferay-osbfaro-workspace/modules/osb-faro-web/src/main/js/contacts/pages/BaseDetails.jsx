@@ -6,9 +6,9 @@ import Loading from 'shared/components/Loading';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
 import {autoCancel, hasRequest} from 'shared/util/request-decorator';
-import {connect} from 'react-redux';
 import {fromJS, Map} from 'immutable';
 import {PropTypes} from 'prop-types';
+import withTimeZoneId from 'shared/hoc/WithTimeZoneId';
 
 @hasRequest
 export class BaseDetails extends React.Component {
@@ -87,12 +87,4 @@ export class BaseDetails extends React.Component {
 	}
 }
 
-export default connect((store, {groupId}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId'
-	])
-}))(BaseDetails);
+export default withTimeZoneId(BaseDetails);

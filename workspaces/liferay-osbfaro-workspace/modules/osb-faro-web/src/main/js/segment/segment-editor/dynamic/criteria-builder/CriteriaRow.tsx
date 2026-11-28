@@ -43,7 +43,6 @@ import {
 	PropertyTypes,
 	RelationalOperators,
 } from '../utils/constants';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	ConnectDragPreview,
 	ConnectDragSource,
@@ -68,8 +67,8 @@ import {getUnavailableCampaignIds} from '../utils/campaigns';
 import {Map} from 'immutable';
 import {Option, Picker} from '@clayui/core';
 import {Property} from 'shared/util/records';
-import {RootState} from 'shared/store';
 import {SegmentCategories, SegmentTypes} from 'shared/util/constants';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 const acceptedDragTypes = [DragTypes.CriteriaRow, DragTypes.Property];
 
@@ -200,19 +199,7 @@ function beginDrag({
 	return {criteriaGroupId, criterion, index};
 }
 
-const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId',
-	]),
-}));
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface ICriteriaRowProps extends PropsFromRedux {
+interface ICriteriaRowProps extends IWithTimeZoneIdProps {
 	addProperty: AddProperty;
 	canDrop: boolean;
 	channelId: string;
@@ -659,7 +646,7 @@ const CriteriaRowWithDrag = dragSource(
 )(CriteriaRow);
 
 export default compose<any>(
-	connector,
+	withTimeZoneId,
 	withReferencedObjectsConsumer,
 	dropTarget(
 		acceptedDragTypes,

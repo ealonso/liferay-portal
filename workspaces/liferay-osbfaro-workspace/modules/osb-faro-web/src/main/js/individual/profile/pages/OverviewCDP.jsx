@@ -1,7 +1,7 @@
 import ContextualInformation from '../components/ContextualInformation';
 import ProfileCardCDP from '../hoc/ProfileCardCDP';
 import React from 'react';
-import {connect} from 'react-redux';
+import withTimeZoneId from 'shared/hoc/WithTimeZoneId';
 
 const Overview = ({channelId, groupId, individual, tabId, timeZoneId}) => (
 	<div className='overview-column-main'>
@@ -23,12 +23,4 @@ const Overview = ({channelId, groupId, individual, tabId, timeZoneId}) => (
 	</div>
 );
 
-export default connect((store, {groupId}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId'
-	])
-}))(Overview);
+export default withTimeZoneId(Overview);

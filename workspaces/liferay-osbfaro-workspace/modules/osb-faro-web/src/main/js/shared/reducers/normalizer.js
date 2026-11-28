@@ -1,65 +1,28 @@
-import {Distribution, Project, RemoteData} from 'shared/util/records';
+import {Distribution} from 'shared/util/records';
 import {fromJS, Map} from 'immutable';
 import {keys} from 'lodash';
-
-const ENTITY_RECORD_MAP = {
-	projects: Project,
-};
-
-function getRequestState(Record, data) {
-	return new RemoteData({
-		data: new Record(fromJS(data)),
-		error: false,
-		loading: false,
-	});
-}
 
 export default (state = new Map(), action) => {
 	const {meta, payload} = action;
 
-	let retVal = state;
+	const distributions = payload?.entities?.distributions;
 
-	if (payload && payload.entities) {
-		const {entities} = payload;
-
-		retVal = keys(entities).reduce(
-			(finalResult, entityType) =>
-				keys(entities[entityType]).reduce((result, id) => {
-					const entity = entities[entityType][id];
-					const entityRecord = ENTITY_RECORD_MAP[entityType];
-
-					switch (entityType) {
-						case 'distributions':
-							return result.setIn(
-								[entityType, id],
-								new Distribution(
-									fromJS({
-										data: entity.data,
-										fieldMappingFieldName:
-											meta.fieldMappingFieldName,
-										loading: false,
-									})
-								)
-							);
-						case 'projects':
-							return result.setIn(
-								[entityType, String(id)],
-								getRequestState(entityRecord, entity.data)
-							);
-						default:
-							if (entityRecord) {
-								result = result.setIn(
-									[entityType, id],
-									getRequestState(entityRecord, entity.data)
-								);
-							}
-
-							return result;
-					}
-				}, finalResult),
-			state
-		);
+	if (!distributions) {
+		return state;
 	}
 
-	return retVal;
+	return keys(distributions).reduce(
+		(result, id) =>
+			result.setIn(
+				['distributions', id],
+				new Distribution(
+					fromJS({
+						data: distributions[id].data,
+						fieldMappingFieldName: meta.fieldMappingFieldName,
+						loading: false,
+					})
+				)
+			),
+		state
+	);
 };

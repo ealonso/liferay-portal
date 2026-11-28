@@ -11,7 +11,6 @@ import {downloadDataAsFile} from 'shared/util/util';
 interface IExportLogModalProps {
 	description: string;
 	fileName: string;
-	groupId: string;
 	observer: Observer;
 	onClose: () => void;
 	onSubmit: ({
@@ -27,7 +26,6 @@ interface IExportLogModalProps {
 const ExportLogModal: React.FC<IExportLogModalProps> = ({
 	description,
 	fileName,
-	groupId,
 	observer,
 	onClose,
 	onSubmit,
@@ -60,7 +58,6 @@ const ExportLogModal: React.FC<IExportLogModalProps> = ({
 					<DateRangeInput
 						className="w-100"
 						displayFormat={getCustomDateFormat()}
-						groupId={groupId}
 						onChange={setDateRange}
 						value={dateRange}
 					/>

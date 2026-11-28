@@ -3,10 +3,8 @@ import React, {Suspense, useEffect, useState} from 'react';
 import TrackingConsentBanner from 'shared/components/TrackingConsentBanner';
 import {FaroEnv} from 'shared/util/constants';
 import {Pendo, TrackingConsentValues} from 'shared/util/pendo';
-import {Project} from 'shared/util/records';
 import {syncAIHubChatbot} from 'shared/util/ai-hub-chatbot';
 import {resolveLocale, setLocale} from 'shared/util/locale';
-import {useSelector} from 'react-redux';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IAppShellProps {
@@ -15,13 +13,7 @@ interface IAppShellProps {
 }
 
 const AppShell: React.FC<IAppShellProps> = ({children, groupId}) => {
-	const {currentUser} = usePageConfig();
-
-	const projectGroupId = groupId ?? '0';
-
-	const project: Project = useSelector<any, any>((state) =>
-		state.getIn(['projects', projectGroupId, 'data'])
-	);
+	const {currentUser, project} = usePageConfig();
 
 	const [trackingConsent, setTrackingConsent] =
 		useState<TrackingConsentValues | null>(null);

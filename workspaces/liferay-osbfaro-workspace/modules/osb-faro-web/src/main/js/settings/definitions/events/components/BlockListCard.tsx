@@ -27,7 +27,6 @@ import {
 } from 'event-analysis/queries/CustomEventDefinitions';
 import {BlockedCustomEvent} from 'event-analysis/utils/types';
 import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	getSortFromOrderIOMap,
@@ -37,7 +36,6 @@ import {eventListColumns} from 'shared/util/table-columns';
 import {get} from 'lodash';
 import {LIMIT_REACHED_ALERT_ID} from './constants';
 import {OrderedMap} from 'immutable';
-import {RootState} from 'shared/store';
 import {setUriQueryValues} from 'shared/util/url';
 import {Sizes} from 'shared/util/constants';
 import {sub} from 'shared/util/lang';
@@ -50,26 +48,12 @@ import {
 } from 'shared/context/selection';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {addAlert} from 'shared/util/alerts';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 const EVENT_LIMIT_REACHED =
 	/Processing request will exceed custom event definition limit/;
 
-const connector = connect(
-	(store: RootState, {groupId}: {groupId: string}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId',
-		]),
-	}),
-	{removeAlert}
-);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IBlockListCardProps extends PropsFromRedux {
+interface IBlockListCardProps extends IWithTimeZoneIdProps {
 	groupId: string;
 	timeZoneId: string;
 }
@@ -475,4 +459,7 @@ const BlockListCard: React.FC<IBlockListCardProps> = ({timeZoneId}) => {
 	);
 };
 
-export default compose<any>(withSelectionProvider, connector)(BlockListCard);
+export default compose<any>(
+	withSelectionProvider,
+	withTimeZoneId
+)(BlockListCard);

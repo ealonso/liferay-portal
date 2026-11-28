@@ -22,7 +22,6 @@ import {
 import {addAlert} from 'shared/util/alerts';
 import {Alert, Router} from 'shared/types';
 import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	getSortFromOrderIOMap,
@@ -40,34 +39,19 @@ import {
 } from '../utils/utils';
 import {NameCell} from 'shared/components/table/cell-components';
 import {RECOMMENDATION_DELETE_MUTATION} from '../queries/RecommendationMutation';
-import {RootState} from 'shared/store';
 import {setUriQueryValues} from 'shared/util/url';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {usePageConfig} from 'shared/context/pageConfig';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 const {
 	pagination: {cur: defaultPage},
 } = Constants;
 
-const connector = connect(
-	(store: RootState, {groupId}: {groupId: string}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId',
-		]),
-	}),
-	{addAlert}
-);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IRecommendationListProps extends PropsFromRedux {
+interface IRecommendationListProps extends IWithTimeZoneIdProps {
 	router: Router;
 }
 
@@ -327,5 +311,5 @@ const RecommendationList: React.FC<IRecommendationListProps> = ({
 
 export default compose<React.ComponentType<any>>(
 	withSelectionProvider,
-	connector
+	withTimeZoneId
 )(RecommendationList);

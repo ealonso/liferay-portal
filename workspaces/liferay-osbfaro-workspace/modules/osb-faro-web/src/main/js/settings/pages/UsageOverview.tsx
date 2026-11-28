@@ -5,7 +5,6 @@ import ClayLayout from '@clayui/layout';
 import moment from 'moment';
 import React, {useState} from 'react';
 import {AlertTypes} from 'shared/components/Alert';
-import {compose, withProject} from 'shared/hoc';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {
 	formatPlanData,
@@ -67,12 +66,8 @@ const getAlertStatusCode = (currentPlan: {
 	return null;
 };
 
-export const UsageOverview = ({
-	project,
-}: {
-	project: {faroSubscription: any};
-}) => {
-	const {currentUser} = usePageConfig();
+export const UsageOverview = () => {
+	const {currentUser, project} = usePageConfig();
 
 	const [showAlert, setShowAlert] = useState(true);
 	const admin = currentUser.isAdmin();
@@ -213,4 +208,4 @@ export const UsageOverview = ({
 	);
 };
 
-export default compose(withProject)(UsageOverview);
+export default UsageOverview;

@@ -12,13 +12,10 @@ import Loading, {Align} from 'shared/components/Loading';
 import React, {useRef, useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose} from 'shared/hoc';
-import {connect, ConnectedProps, useStore} from 'react-redux';
 import {FormikHelpers} from 'formik';
 import {sequence} from 'shared/util/promise';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
-import {updateProject} from 'shared/actions/projects';
 import {useRequest} from 'shared/hooks/useRequest';
 import {
 	validateEmailDomain,
@@ -28,15 +25,8 @@ import {usePageConfig} from 'shared/context/pageConfig';
 
 const {faroURL} = Constants;
 
-const connector = connect(null, {
-	updateProject,
-});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IConfigureWorkspaceProps extends PropsFromRedux {
+interface IConfigureWorkspaceProps {
 	emailAddressDomains: string[];
-	emailAddressDomainsLoading: boolean;
 	groupId: string;
 	onClose: () => void;
 	onNext?: (increment?: number) => void;
@@ -44,16 +34,8 @@ interface IConfigureWorkspaceProps extends PropsFromRedux {
 
 const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 	IConfigureWorkspaceProps
-> = ({
-	emailAddressDomains: initialEmailAddressDomains,
-	groupId,
-	onNext,
-	updateProject,
-}) => {
-	const {currentUser, workspaceSettingsURL} = usePageConfig();
-
-	const store = useStore();
-	const project = store.getState().getIn(['projects', groupId, 'data']);
+> = ({emailAddressDomains: initialEmailAddressDomains, groupId, onNext}) => {
+	const {currentUser, project, workspaceSettingsURL} = usePageConfig();
 	const disabled = !currentUser.isAdmin();
 	const formRef = useRef<any>(null);
 	const [emailAddressDomains, setEmailAddressDomains] = useState(
@@ -76,17 +58,16 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 		const {initialValues} = formRef.current;
 		const {friendlyURL: initialFriendlyURL} = initialValues;
 
-		(
-			updateProject({
+		API.projects
+			.update({
 				emailAddressDomains: values.emailAddressDomains,
 				friendlyURL: values.friendlyURL,
 				groupId,
 				incidentReportEmailAddresses:
 					project.incidentReportEmailAddresses,
 				name: project.name,
-				timeZoneId: project.timeZoneId,
-			} as any) as unknown as Promise<void>
-		)
+				timeZoneId: project.timeZone.get('timeZoneId'),
+			})
 			.then(() => {
 				setSubmitting(false);
 
@@ -307,7 +288,9 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 	);
 };
 
-const ConfigureWorkspace: React.FC<IConfigureWorkspaceProps> = (props) => {
+const ConfigureWorkspace: React.FC<
+	Omit<IConfigureWorkspaceProps, 'emailAddressDomains'>
+> = (props) => {
 	const {data, loading} = useRequest({
 		dataSourceFn: API.projects.fetchEmailAddressDomains,
 		variables: {
@@ -327,4 +310,4 @@ const ConfigureWorkspace: React.FC<IConfigureWorkspaceProps> = (props) => {
 	);
 };
 
-export default compose(connector)(ConfigureWorkspace) as any;
+export default ConfigureWorkspace;

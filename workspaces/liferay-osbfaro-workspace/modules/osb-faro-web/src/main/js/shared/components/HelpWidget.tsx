@@ -5,11 +5,9 @@ import ClayLink from '@clayui/link';
 import HelpWidgetModal from 'shared/components/modals/help-widget-modal';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {connect, ConnectedProps} from 'react-redux';
-import {Map} from 'immutable';
 import {PLANS} from 'shared/util/subscriptions';
-import {RootState} from 'shared/store';
 import {useModal} from '@clayui/modal';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const getDropdownItems = ({
 	onReportIssue,
@@ -35,27 +33,17 @@ const getDropdownItems = ({
 	},
 ];
 
-const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
-	faroSubscriptionIMap: store.getIn(
-		['projects', groupId, 'data', 'faroSubscription'],
-		Map()
-	),
-}));
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IHelpWidgetProps extends PropsFromRedux {
+interface IHelpWidgetProps {
 	groupId: string;
 }
 
-const HelpWidget: React.FC<IHelpWidgetProps> = ({
-	faroSubscriptionIMap,
-	groupId,
-}) => {
+const HelpWidget: React.FC<IHelpWidgetProps> = ({groupId}) => {
+	const {project} = usePageConfig();
+
 	const helpModal = useModal();
 
 	const basicTier =
-		faroSubscriptionIMap.get('name') === (PLANS as any).basic.name;
+		project.faroSubscription.get('name') === (PLANS as any).basic.name;
 
 	return (
 		<div className="help-widget-root">
@@ -116,4 +104,4 @@ const HelpWidget: React.FC<IHelpWidgetProps> = ({
 	);
 };
 
-export default connector(HelpWidget);
+export default HelpWidget;

@@ -10,7 +10,6 @@ import React from 'react';
 import SearchableEntitiesTableModal from 'shared/components/modals/SearchableEntitiesTableModal';
 import Sheet from 'shared/components/Sheet';
 import TextTruncate from 'shared/components/TextTruncate';
-import {connect} from 'react-redux';
 import {DataSource} from 'shared/util/records';
 import {EntityTypes, INDIVIDUALS, SEGMENTS} from 'shared/util/constants';
 import {getTypeLangKey, sub} from 'shared/util/lang';
@@ -23,6 +22,7 @@ import {PropTypes} from 'prop-types';
 import {toLocale} from 'shared/util/numbers';
 import {setUriQueryValues} from 'shared/util/url';
 import withPageConfig from 'shared/hoc/WithPageConfig';
+import withTimeZoneId from 'shared/hoc/WithTimeZoneId';
 
 /**
  * Get the API for the specific entityType.
@@ -353,14 +353,4 @@ export class DeleteDataSource extends React.Component {
 	}
 }
 
-export default connect(
-	(store, {groupId}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId'
-		])
-	})
-)(withPageConfig(DeleteDataSource));
+export default withTimeZoneId(withPageConfig(DeleteDataSource));

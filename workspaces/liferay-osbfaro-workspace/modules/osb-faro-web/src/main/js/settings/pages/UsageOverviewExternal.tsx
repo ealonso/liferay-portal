@@ -5,7 +5,6 @@ import ClayLayout from '@clayui/layout';
 
 import React from 'react';
 
-import {compose, withProject} from 'shared/hoc';
 import {GenericBarsCard} from 'settings/components/usage-overview/GenericBarsCard';
 import {GenericDonutChart} from 'settings/components/usage-overview/GenericDonutChart';
 
@@ -136,4 +135,4 @@ export const UsageOverviewExternal = () => {
 	);
 };
 
-export default compose(withProject)(UsageOverviewExternal);
+export default UsageOverviewExternal;

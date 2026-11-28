@@ -4,7 +4,6 @@ import HelpWidget from 'shared/components/HelpWidget';
 import Loading from 'shared/components/Loading';
 import NoPropertiesAvailable from 'shared/pages/NoPropertiesAvailable';
 import React, {Suspense, useState} from 'react';
-import store from 'shared/store';
 import WorkspaceGate from 'shared/components/WorkspaceGate';
 import {
 	IDismissedAlerts,
@@ -14,7 +13,6 @@ import {
 import {PageConfigProvider, usePageConfig} from 'shared/context/pageConfig';
 import {Channel} from 'shared/components/channels-menu';
 import {setDefaultGroupId} from 'shared/apollo/client';
-import {receiveProject} from 'shared/actions/projects';
 import {useChannelContext} from 'shared/context/channel';
 import {useModalNotifications} from 'shared/hooks/useModalNotifications';
 
@@ -93,10 +91,6 @@ const PageApp: React.FC<IPageAppProps & {children: React.ReactNode}> = ({
 	const [config] = useState(() => {
 		setDefaultGroupId(groupId);
 
-		if (project) {
-			store.dispatch(receiveProject(groupId, project));
-		}
-
 		return buildConfig({
 			channelId,
 			channels,
@@ -108,6 +102,7 @@ const PageApp: React.FC<IPageAppProps & {children: React.ReactNode}> = ({
 			navigationItems,
 			pageURLs,
 			params,
+			project,
 			signOutURL,
 		});
 	});

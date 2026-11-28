@@ -42,7 +42,6 @@ interface IDateInputProps {
 	className?: string;
 	displayFormat?: DateFormat | string;
 	format?: string;
-	groupId?: string;
 	limitEndDate?: boolean;
 	id?: string;
 	name?: string;
@@ -59,7 +58,6 @@ const DateInput: React.FC<IDateInputProps> = ({
 	className,
 	displayFormat,
 	format = DEFAULT_DATE_FORMAT,
-	groupId,
 	limitEndDate = true,
 	maxRange = 365,
 	onBlur = noop,
@@ -69,7 +67,7 @@ const DateInput: React.FC<IDateInputProps> = ({
 }) => {
 	const [active, setActive] = useState(false);
 
-	const {timeZoneId} = useTimeZone(groupId);
+	const {timeZoneId} = useTimeZone();
 	const retentionPeriod = useRetentionPeriod();
 
 	// Clay closes the picker from its own trigger through a callback it froze on

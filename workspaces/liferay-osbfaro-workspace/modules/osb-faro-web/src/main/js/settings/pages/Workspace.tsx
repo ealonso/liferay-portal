@@ -5,33 +5,18 @@ import React from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose, withQuery} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
-import {Project} from 'shared/util/records';
-import {updateProject} from 'shared/actions/projects';
-import {withProject} from 'shared/hoc/WithProject';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-const connector = connect(null, {
-	updateProject,
-});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IWorkspaceProps
-	extends React.HTMLAttributes<HTMLElement>,
-		PropsFromRedux {
+interface IWorkspaceProps extends React.HTMLAttributes<HTMLElement> {
 	emailAddressDomains: string[];
 	groupId: string;
-	project: Project;
 }
 
 export const Workspace: React.FC<IWorkspaceProps> = ({
 	emailAddressDomains,
 	groupId,
-	project,
-	updateProject,
 }) => {
-	const {currentUser, workspaceSettingsURL} = usePageConfig();
+	const {currentUser, project, workspaceSettingsURL} = usePageConfig();
 
 	const handleSubmit = ({
 		emailAddressDomains,
@@ -40,16 +25,15 @@ export const Workspace: React.FC<IWorkspaceProps> = ({
 		name,
 		timeZoneId,
 	}: Record<string, any>) =>
-		(
-			updateProject({
+		API.projects
+			.update({
 				emailAddressDomains,
 				friendlyURL,
 				groupId,
 				incidentReportEmailAddresses,
 				name,
 				timeZoneId,
-			}) as unknown as Promise<any>
-		)
+			})
 			.then(() => {
 				if (friendlyURL !== groupId) {
 					Liferay.Util.navigate(workspaceSettingsURL);
@@ -94,8 +78,6 @@ export const Workspace: React.FC<IWorkspaceProps> = ({
 };
 
 export default compose<React.ComponentType<any>>(
-	connector,
-	withProject(true),
 	withQuery(
 		({groupId}: {groupId: string}) =>
 			API.projects.fetchEmailAddressDomains({

@@ -2,7 +2,6 @@ import Alert, {AlertTypes} from 'shared/components/Alert';
 import getCN from 'classnames';
 import moment from 'moment';
 import React from 'react';
-import {connect} from 'react-redux';
 import {formatDate, getCustomDateFormat, TIME_FORMAT} from 'shared/util/date';
 import {Project} from 'shared/util/records';
 import {ProjectStates} from 'shared/util/constants';
@@ -87,27 +86,18 @@ export class MaintenanceAlert extends React.Component<IMaintenanceAlertProps> {
 	}
 }
 
-export const mapState = (store: any, {dismissedAlerts, groupId}: any) => {
-	const project = store.getIn(['projects', groupId, 'data'], new Project());
-
-	return {
-		alertDismissed:
-			dismissedAlerts?.maintenanceDate === String(project.stateStartDate),
-		groupId,
-		project,
-	};
-};
-
-const ConnectedMaintenanceAlert = connect(mapState)(MaintenanceAlert);
-
 const MaintenanceAlertWithParams = (props: any) => {
-	const {dismissedAlerts, groupId} = usePageConfig();
+	const {dismissedAlerts, groupId, project} = usePageConfig();
 
 	return (
-		<ConnectedMaintenanceAlert
+		<MaintenanceAlert
 			{...props}
-			dismissedAlerts={dismissedAlerts}
+			alertDismissed={
+				dismissedAlerts.maintenanceDate ===
+				String(project.stateStartDate)
+			}
 			groupId={groupId}
+			project={project}
 		/>
 	);
 };

@@ -6,8 +6,7 @@ import {SummaryNoWinnerCard} from './SummaryNoWinnerCard';
 import {SummaryRunningCard} from './SummaryRunningCard';
 import {SummaryTerminatedCard} from './SummaryTerminatedCard';
 import {SummaryWinnerCard} from './SummaryWinnerCard';
-import {useStore} from 'react-redux';
-import {usePageConfig} from 'shared/context/pageConfig';
+import {useTimeZone} from 'shared/hooks/useTimeZone';
 
 const Component: Record<
 	string,
@@ -25,11 +24,8 @@ const Component: Record<
 };
 
 export const SummaryCard = ({experiment}: {experiment: IExperiment}) => {
-	const {groupId} = usePageConfig();
-	const store = useStore();
-	const timeZoneId = store
-		.getState()
-		.getIn(['projects', groupId, 'data', 'timeZone', 'timeZoneId']);
+	const {timeZoneId} = useTimeZone();
+
 	const SummaryComponent = Component[experiment.status.toLowerCase()];
 
 	return <SummaryComponent experiment={experiment} timeZoneId={timeZoneId} />;

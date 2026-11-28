@@ -63,7 +63,6 @@ interface IConnectDXPProps {
 }
 
 interface IConnectDXPWrapperProps {
-	isUpgrading: boolean;
 	onDxpConnected: (dxpConnected: boolean) => void;
 	onPrevious?: () => void;
 }

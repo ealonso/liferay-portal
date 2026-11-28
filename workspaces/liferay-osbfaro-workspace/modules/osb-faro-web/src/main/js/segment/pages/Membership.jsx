@@ -3,13 +3,13 @@ import Card from 'shared/components/Card';
 import React from 'react';
 import {isNil} from 'lodash';
 import SegmentGrowthWithList from 'segment/components/Growth';
-import {connect} from 'react-redux';
 import {mapGrowthHistory} from 'shared/hoc/mappers/segment';
 import {PropTypes} from 'prop-types';
 import {ReportContainer} from 'shared/components/download-report/DownloadPDFReport';
 import {Segment} from 'shared/util/records';
 import {SegmentTypes} from 'shared/util/constants';
 import {withRequest} from 'shared/hoc';
+import withTimeZoneId from 'shared/hoc/WithTimeZoneId';
 
 export const MembershipChart = withRequest(
 	API.individualSegment.fetchMembershipChangesAggregations,
@@ -67,16 +67,7 @@ export const MembershipChart = withRequest(
 	}
 );
 
-@connect((store, {groupId}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId'
-	])
-}))
-export default class Membership extends React.Component {
+class Membership extends React.Component {
 	static propTypes = {
 		groupId: PropTypes.string.isRequired,
 		segment: PropTypes.instanceOf(Segment).isRequired,
@@ -130,3 +121,5 @@ export default class Membership extends React.Component {
 		);
 	}
 }
+
+export default withTimeZoneId(Membership);

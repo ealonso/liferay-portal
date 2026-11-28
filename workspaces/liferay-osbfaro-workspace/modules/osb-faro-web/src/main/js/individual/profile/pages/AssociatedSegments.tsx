@@ -5,16 +5,15 @@ import ClayLink from '@clayui/link';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	getDefaultSortOrder,
 	NAME,
 } from 'shared/util/pagination';
 import {EntityTypes, Sizes} from 'shared/util/constants';
-import {RootState} from 'shared/store';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {usePageConfig} from 'shared/context/pageConfig';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 interface IFetchAssociatedSegmentsArgs {
 	[key: string]: unknown;
@@ -46,19 +45,7 @@ const fetchAssociatedSegments = ({
 		...otherParams,
 	});
 
-const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId',
-	]),
-}));
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IAssociatedSegmentsProps extends PropsFromRedux {
+interface IAssociatedSegmentsProps extends IWithTimeZoneIdProps {
 	channelId: string;
 	groupId: string;
 	id: string;
@@ -154,4 +141,4 @@ const AssociatedSegments: React.FC<IAssociatedSegmentsProps> = ({
 	);
 };
 
-export default connector(AssociatedSegments);
+export default withTimeZoneId(AssociatedSegments);

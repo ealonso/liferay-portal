@@ -7,7 +7,6 @@ import InterestsCard from '../components/InterestsCard';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {connect} from 'react-redux';
 import {createOrderIOMap, INDIVIDUAL_COUNT} from 'shared/util/pagination';
 import {
 	EntityTypes,
@@ -18,6 +17,7 @@ import {Individual} from 'shared/util/records';
 import {PropTypes} from 'prop-types';
 import {setUriQueryValues} from 'shared/util/url';
 import withPageConfig from 'shared/hoc/WithPageConfig';
+import withTimeZoneId from 'shared/hoc/WithTimeZoneId';
 
 const ITEMS_PER_CARD = 5;
 
@@ -120,12 +120,4 @@ export class Overview extends React.Component {
 	}
 }
 
-export default connect((store, {groupId}) => ({
-	timeZoneId: store.getIn([
-		'projects',
-		groupId,
-		'data',
-		'timeZone',
-		'timeZoneId'
-	])
-}))(withPageConfig(Overview));
+export default withTimeZoneId(withPageConfig(Overview));

@@ -3,8 +3,28 @@ import Loading from 'shared/components/Loading';
 import React, {useEffect, useState} from 'react';
 import {fromJS} from 'immutable';
 import {get, isFunction} from 'lodash';
-import {getStatusErrorPageProps} from './WithAction';
 import {usePageConfig} from 'shared/context/pageConfig';
+
+/**
+ * Maps an HTTP status to the ErrorPage props that describe it. Without this
+ * every failure renders the 404 page, so a user who lacks permission is told
+ * the page does not exist.
+ * @param {number} errorStatus - The status the request failed with.
+ * @returns {object} - Props for ErrorPage, empty when the status is unknown.
+ */
+function getStatusErrorPageProps(errorStatus) {
+	if (errorStatus === 403) {
+		return {
+			message: Liferay.Language.get(
+				'you-do-not-have-permission-to-view-this-resource'
+			),
+			subtitle: Liferay.Language.get('unauthorized-access'),
+			title: '403'
+		};
+	}
+
+	return {};
+}
 
 /**
  * HOC that fetches the entity a page shows and renders its loading and error

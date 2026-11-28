@@ -18,15 +18,14 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ApisPath} from 'shared/util/url-constants';
 import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {getCustomDateFormat} from 'shared/util/date';
 import {ExpirationPeriod} from 'shared/util/constants';
 import {formatDateToTimeZone, getDateNow} from 'shared/util/date';
-import {RootState} from 'shared/store';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
 import {withError, withLoading, withQuery} from 'shared/hoc';
 import type {Column} from 'shared/components/table/Row';
+import withTimeZoneId, {IWithTimeZoneIdProps} from 'shared/hoc/WithTimeZoneId';
 
 export const isExpired = (expirationDate: string) =>
 	moment.utc(expirationDate).isSameOrBefore(getDateNow());
@@ -44,27 +43,12 @@ const isIndefinite = ({
 	getTimestamp(expirationDate) - getTimestamp(createDate) ===
 	Number(ExpirationPeriod.Indefinite);
 
-const connector = connect(
-	(store: RootState, {groupId}: {groupId: string}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId',
-		]),
-	}),
-	{addAlert}
-);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
 const TokenList: React.FC<
 	{
 		groupId: string;
 		refetch: () => Promise<any>;
 		tokens: AccessToken[];
-	} & PropsFromRedux
+	} & IWithTimeZoneIdProps
 > = ({groupId, refetch, timeZoneId, tokens}) => {
 	const [loading, setLoading] = useState(false);
 	const [tokenToRevoke, setTokenToRevoke] = useState('');
@@ -273,7 +257,7 @@ const TokenList: React.FC<
 };
 
 const ListWithData = compose<any>(
-	connector,
+	withTimeZoneId,
 	withQuery(
 		API.apiTokens.search,
 		({groupId}: {groupId: string}) => ({groupId}),

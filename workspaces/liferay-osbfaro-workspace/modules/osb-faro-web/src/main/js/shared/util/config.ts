@@ -1,3 +1,4 @@
+import Project from 'shared/util/records/Project';
 import type {Channel} from 'shared/components/channels-menu';
 import User from 'shared/util/records/User';
 import {camelCase} from 'lodash';
@@ -29,6 +30,7 @@ export interface IBackendConfig {
 	navigationItems?: INavigationItem[] | null;
 	pageURLs?: {[friendlyURL: string]: string};
 	params?: {[name: string]: string | undefined} | null;
+	project?: {[key: string]: unknown} | null;
 	signOutURL?: string;
 }
 
@@ -47,6 +49,7 @@ export type Config = {
 	readonly ldpEnabled: boolean;
 	readonly navigationItems: INavigationItem[] | null;
 	readonly params: Readonly<{[name: string]: string}>;
+	readonly project: Project;
 	readonly signOutURL: string;
 };
 
@@ -61,6 +64,7 @@ export function buildConfig({
 	navigationItems,
 	pageURLs = {},
 	params,
+	project,
 	signOutURL = '',
 }: IBackendConfig): Config {
 	const pageParams: {[name: string]: string} = {};
@@ -91,6 +95,7 @@ export function buildConfig({
 		ldpEnabled,
 		navigationItems: navigationItems ?? null,
 		params: Object.freeze(pageParams),
+		project: new Project(fromJS(project ?? {})),
 		signOutURL,
 	}) as Config;
 }

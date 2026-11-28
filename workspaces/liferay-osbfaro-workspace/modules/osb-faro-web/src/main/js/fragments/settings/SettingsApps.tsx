@@ -6,7 +6,6 @@ import React, {lazy, useEffect} from 'react';
 import SettingsPage from 'settings/pages/Settings';
 import {DEVELOPER_MODE} from 'shared/util/constants';
 import {ENABLE_BLOCKLIST_KEYWORDS} from 'shared/util/feature-flags';
-import {useStore} from 'react-redux';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 const AccessTokenList = lazy(
@@ -276,15 +275,9 @@ interface IRecommendationsGateProps {
 const RecommendationsGate: React.FC<IRecommendationsGateProps> = ({
 	children,
 }) => {
-	const {groupId = ''} = usePageConfig();
+	const {project} = usePageConfig();
 
-	const store = useStore();
-
-	const recommendationsEnabled = store
-		.getState()
-		.getIn(['projects', groupId, 'data', 'recommendationsEnabled'], false);
-
-	if (!recommendationsEnabled) {
+	if (!project.recommendationsEnabled) {
 		return <ErrorPage />;
 	}
 

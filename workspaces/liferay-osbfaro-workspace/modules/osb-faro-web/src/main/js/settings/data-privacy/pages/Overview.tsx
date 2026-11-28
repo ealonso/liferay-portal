@@ -331,7 +331,6 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 						'select-a-date-range-to-export-your-request-log.-your-download-may-take-a-couple-minutes-to-process'
 					)}
 					fileName="request-log.csv"
-					groupId={groupId}
 					observer={requestLogModal.observer}
 					onClose={() => requestLogModal.onOpenChange(false)}
 					onSubmit={({
@@ -358,7 +357,6 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 						'select-a-date-range-to-export-your-suppression-list.-your-download-may-take-a-couple-minutes-to-process'
 					)}
 					fileName="suppression-list.csv"
-					groupId={groupId}
 					observer={suppressionModal.observer}
 					onClose={() => suppressionModal.onOpenChange(false)}
 					onSubmit={({

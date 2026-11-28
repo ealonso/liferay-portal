@@ -22,14 +22,10 @@ export const Settings: React.FC<ISettingsProps> = ({children}) => {
 	);
 };
 
-const SettingsPage: React.FC<ISettingsProps> = ({children}) => {
-	const {groupId = ''} = usePageConfig();
-
-	return (
-		<ProjectGate groupId={groupId}>
-			<Settings>{children}</Settings>
-		</ProjectGate>
-	);
-};
+const SettingsPage: React.FC<ISettingsProps> = ({children}) => (
+	<ProjectGate>
+		<Settings>{children}</Settings>
+	</ProjectGate>
+);
 
 export default SettingsPage;

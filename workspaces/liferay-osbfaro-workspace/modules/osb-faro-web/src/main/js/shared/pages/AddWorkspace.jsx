@@ -1,3 +1,4 @@
+import * as API from 'shared/api';
 import AddWorkspaceForm from 'shared/components/workspaces/AddWorkspaceForm';
 import autobind from 'autobind-decorator';
 import getCN from 'classnames';
@@ -5,16 +6,11 @@ import React from 'react';
 import WorkspacesBasePage from 'shared/components/workspaces/BasePage';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, optional, withProject} from 'shared/hoc';
-import {
-	configureProject,
-	createProject,
-	createTrialProject
-} from 'shared/actions/projects';
-import {connect} from 'react-redux';
+import {optional} from 'shared/hoc';
 import {DataSourceStates} from 'shared/util/constants';
 import {Project} from '../util/records';
 import {PropTypes} from 'prop-types';
+import withEntity from 'shared/hoc/WithEntity';
 
 export const routingFn = ({project}) => {
 	if (
@@ -30,7 +26,6 @@ export const routingFn = ({project}) => {
 
 export class AddWorkspace extends React.Component {
 	static propTypes = {
-		createProject: PropTypes.func,
 		project: PropTypes.instanceOf(Project)
 	};
 
@@ -51,13 +46,7 @@ export class AddWorkspace extends React.Component {
 		serverLocation,
 		timeZoneId
 	}) {
-		const {
-			configureProject,
-			corpProjectUuid,
-			createProject,
-			createTrialProject,
-			project: {groupId, state} = {}
-		} = this.props;
+		const {corpProjectUuid, project: {groupId, state} = {}} = this.props;
 
 		const params = {
 			emailAddressDomains,
@@ -72,13 +61,13 @@ export class AddWorkspace extends React.Component {
 
 		const createFn =
 			state === DataSourceStates.Unconfigured
-				? configureProject
+				? API.projects.configure
 				: corpProjectUuid
-				? createProject
-				: createTrialProject;
+				? API.projects.create
+				: API.projects.createTrial;
 
 		return createFn(params)
-			.then(({payload: {url}}) => {
+			.then(({url}) => {
 				addAlert({
 					alertType: Alert.Types.Success,
 					message: Liferay.Language.get('success')
@@ -124,11 +113,12 @@ export class AddWorkspace extends React.Component {
 	}
 }
 
-export default compose(
-	connect(null, {
-		configureProject,
-		createProject,
-		createTrialProject
-	}),
-	optional(withProject, {idPropName: 'corpProjectUuid'})
+export default optional(
+	withEntity(
+		({corpProjectUuid}) =>
+			API.projects.fetchProjectViaCorpProjectUuid({corpProjectUuid}),
+		Project,
+		{propName: 'project'}
+	),
+	{idPropName: 'corpProjectUuid'}
 )(AddWorkspace);
