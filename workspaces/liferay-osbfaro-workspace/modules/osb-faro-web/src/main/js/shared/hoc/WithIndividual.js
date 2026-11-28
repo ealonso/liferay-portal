@@ -1,10 +1,11 @@
-import withAction from './WithAction';
-import {fetchIndividual} from '../actions/individuals';
+import * as API from 'shared/api';
+import withEntity from './WithEntity';
+import {Individual} from '../util/records';
 
-export default withAction(
+export default withEntity(
 	({channelId, groupId, id}) =>
-		fetchIndividual({channelId, groupId, individualId: id}),
-	(state, {id}) => state.getIn(['individuals', id]),
+		API.individuals.fetch({channelId, groupId, individualId: id}),
+	Individual,
 	{
 		errorPageProps: ({pageConfig}) => ({
 			href: pageConfig.individualsURL,

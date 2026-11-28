@@ -1,11 +1,16 @@
-import withAction from './WithAction';
-import {fetchSegment} from '../actions/segments';
+import * as API from 'shared/api';
+import withEntity from './WithEntity';
+import {Segment} from '../util/records';
 
 export const withSegment = (includeReferencedObjects = false) =>
-	withAction(
+	withEntity(
 		({groupId, id}) =>
-			fetchSegment({groupId, includeReferencedObjects, segmentId: id}),
-		(state, {id}) => state.getIn(['segments', id]),
+			API.individualSegment.fetch({
+				groupId,
+				includeReferencedObjects,
+				segmentId: id,
+			}),
+		Segment,
 		{
 			errorPageProps: ({pageConfig}) => ({
 				href: pageConfig.segmentsURL,

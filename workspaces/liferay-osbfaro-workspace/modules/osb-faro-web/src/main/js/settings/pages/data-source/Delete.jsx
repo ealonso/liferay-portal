@@ -13,9 +13,7 @@ import {
 	withRequest,
 	withSheet
 } from 'shared/hoc';
-import {connect} from 'react-redux';
 import {DataSource} from 'shared/util/records';
-import {deleteDataSource} from 'shared/actions/data-sources';
 import {PropTypes} from 'prop-types';
 import {sub} from 'shared/util/lang';
 import {truncate} from 'lodash';
@@ -35,7 +33,6 @@ const WrappedDeleteDataSource = compose(
 export class Delete extends React.Component {
 	static propTypes = {
 		dataSource: PropTypes.instanceOf(DataSource).isRequired,
-		deleteDataSource: PropTypes.func.isRequired,
 		entitiesCount: PropTypes.object,
 		groupId: PropTypes.string.isRequired,
 		id: PropTypes.string.isRequired
@@ -45,12 +42,11 @@ export class Delete extends React.Component {
 	deleteDataSource() {
 		const {
 			dataSource: {name},
-			deleteDataSource,
 			groupId,
 			id
 		} = this.props;
 
-		return deleteDataSource({
+		return API.dataSource.delete({
 			groupId,
 			id
 		})
@@ -136,6 +132,5 @@ export class Delete extends React.Component {
 
 export default compose(
 	withDataSource,
-	connect(null, {deleteDataSource}),
 	withPageConfig
 )(Delete);

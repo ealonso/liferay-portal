@@ -1,9 +1,10 @@
-import withAction from './WithAction';
-import {fetchDataSource} from '../actions/data-sources';
+import * as API from 'shared/api';
+import withEntity from './WithEntity';
+import {DataSource} from '../util/records';
 
-export default withAction(
-	({groupId, id}) => fetchDataSource({groupId, id}),
-	(state, {id}) => state.getIn(['dataSources', id]),
+export default withEntity(
+	({groupId, id}) => API.dataSource.fetch({groupId, id}),
+	DataSource,
 	{
 		errorPageProps: ({pageConfig}) => ({
 			href: pageConfig.dataSourcesURL,

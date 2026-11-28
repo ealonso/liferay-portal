@@ -1,25 +1,9 @@
-import {
-	Account,
-	DataSource,
-	Distribution,
-	Individual,
-	Project,
-	RemoteData,
-	SearchResults,
-	Segment,
-	User,
-} from 'shared/util/records';
+import {Distribution, Project, RemoteData} from 'shared/util/records';
 import {fromJS, Map} from 'immutable';
 import {keys} from 'lodash';
 
 const ENTITY_RECORD_MAP = {
-	accounts: Account,
-	dataSources: DataSource,
-	individuals: Individual,
-	interests: SearchResults,
 	projects: Project,
-	segments: Segment,
-	users: User,
 };
 
 function getRequestState(Record, data) {
@@ -56,11 +40,6 @@ export default (state = new Map(), action) => {
 										loading: false,
 									})
 								)
-							);
-						case 'interests':
-							return result.setIn(
-								[entityType, meta.contactsEntityId],
-								getRequestState(entityRecord, entity.data)
 							);
 						case 'projects':
 							return result.setIn(

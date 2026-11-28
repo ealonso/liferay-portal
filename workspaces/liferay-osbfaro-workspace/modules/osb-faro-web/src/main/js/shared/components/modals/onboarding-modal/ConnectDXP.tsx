@@ -19,11 +19,8 @@ import React, {FC, useEffect, useRef, useState} from 'react';
 import Select from 'shared/components/Select';
 import URLConstants from 'shared/util/url-constants';
 import {ActionType, useChannelContext} from 'shared/context/channel';
-import {compose} from 'redux';
-import {connect} from 'react-redux';
 import {CREATE_DATE} from 'shared/util/pagination';
 import {DataSourceTypes, OrderByDirections} from 'shared/util/constants';
-import {fetchDataSource} from 'shared/actions/data-sources';
 import {get, noop, upperFirst} from 'lodash';
 import {getDefaultChannel} from 'shared/components/channels-menu';
 import {sub} from 'shared/util/lang';
@@ -66,14 +63,6 @@ interface IConnectDXPProps {
 }
 
 interface IConnectDXPWrapperProps {
-	dataSourceId?: string;
-	fetchDataSource: ({
-		groupId,
-		id,
-	}: {
-		groupId: string;
-		id: string;
-	}) => DataSource;
 	isUpgrading: boolean;
 	onDxpConnected: (dxpConnected: boolean) => void;
 	onPrevious?: () => void;
@@ -84,9 +73,7 @@ interface ITokenInputProps {
 }
 
 const ConnectDXP: React.FC<IConnectDXPWrapperProps & IConnectDXPProps> = ({
-	dataSourceId,
 	dxpConnected,
-	fetchDataSource,
 	groupId,
 	onClose,
 	onDxpConnected,
@@ -121,7 +108,7 @@ const ConnectDXP: React.FC<IConnectDXPWrapperProps & IConnectDXPProps> = ({
 
 	const getNextToken: (prevToken?: string) => Promise<any> = (prevToken) =>
 		API.dataSource
-			.fetchToken(groupId, dataSourceId)
+			.fetchToken(groupId)
 			.then((nextToken) => {
 				if (!prevToken || prevToken === nextToken) {
 					_tokenRequest = setTimeout(
@@ -134,12 +121,6 @@ const ConnectDXP: React.FC<IConnectDXPWrapperProps & IConnectDXPProps> = ({
 						onDxpConnected(true);
 
 						updateChannels();
-
-						// if it's an upgrade from oauth to token, we need to fetch the DataSource
-
-					}
-					else if (dataSourceId) {
-						fetchDataSource({groupId, id: dataSourceId});
 					}
 
 					getDataSources();
@@ -518,8 +499,4 @@ const TokenInput: FC<ITokenInputProps> = ({token}) => {
 	);
 };
 
-export default compose<any>(
-	connect(null, {
-		fetchDataSource,
-	})
-)(ConnectDXP);
+export default ConnectDXP;
