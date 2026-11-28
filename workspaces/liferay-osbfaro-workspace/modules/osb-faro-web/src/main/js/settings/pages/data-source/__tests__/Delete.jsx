@@ -13,7 +13,6 @@ import {mockPageConfig, WorkspacePage} from 'test/mock-page-context';
 const defaultProps = {
 	addAlert: jest.fn(),
 	dataSource: new DataSource(data.mockLiferayDataSource()),
-	deleteDataSource: jest.fn(),
 	entitiesCount: {
 		2: 10,
 		4: 20

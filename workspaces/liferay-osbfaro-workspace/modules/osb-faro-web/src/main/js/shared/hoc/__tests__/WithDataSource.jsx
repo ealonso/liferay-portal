@@ -1,28 +1,29 @@
+import * as API from 'shared/api';
+import React from 'react';
 import withDataSource from '../WithDataSource';
-import {renderWithStore} from 'test/mock-store';
-
-jest.mock(
-	'shared/hoc/WithAction',
-	() => () => wrappedComponent => wrappedComponent
-);
+import {render, screen} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('WithDataSource', () => {
-	it('should pass dataSource to the WrappedComponent', () => {
-		let result = null;
+	it('fetches the data source of the page and passes it to the component', async () => {
+		API.dataSource.fetch.mockReturnValueOnce(
+			Promise.resolve({id: 'test', name: 'Liferay DXP'})
+		);
 
-		const MockComponent = props => {
-			result = props;
+		const WrappedComponent = withDataSource(
+			({dataSource}) => dataSource.name
+		);
 
-			return null;
-		};
+		render(
+			<WorkspacePage>
+				<WrappedComponent groupId="23" id="test" />
+			</WorkspacePage>
+		);
 
-		const WrappedComponent = withDataSource(MockComponent);
-
-		renderWithStore(WrappedComponent, {
-			dataSource: 'fooDataSource',
+		expect(await screen.findByText('Liferay DXP')).toBeInTheDocument();
+		expect(API.dataSource.fetch).toHaveBeenCalledWith({
+			groupId: '23',
 			id: 'test'
 		});
-
-		expect(result.dataSource).toBe('fooDataSource');
 	});
 });

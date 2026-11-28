@@ -1,23 +1,13 @@
 import reducer from '../normalizer';
 import {Map} from 'immutable';
-import {
-	mockAccount,
-	mockCSVDataSource,
-	mockIndividual,
-	mockProject,
-	mockSegment,
-} from 'test/data';
+import {mockProject} from 'test/data';
 
 describe('Normalizer Reducer', () => {
 	it('should update store with normalized entities', () => {
 		const action = {
 			payload: {
 				entities: {
-					accounts: {1: mockAccount(1)},
-					dataSources: {2: mockCSVDataSource(2)},
-					individuals: {3: mockIndividual(3)},
 					projects: {15: mockProject(15)},
-					segments: {4: mockSegment(4)},
 				},
 			},
 		};
