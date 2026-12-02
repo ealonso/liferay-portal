@@ -1,4 +1,4 @@
-import Dashboard from '../index';
+import Dashboard, {OVERVIEW_TAB_ID} from '../index';
 import DataSourcesProvider from 'shared/context/dataSources';
 import mockStore from 'test/mock-store';
 import React from 'react';
@@ -23,13 +23,12 @@ describe('Individuals Dashboard', () => {
 			<Provider store={mockStore()}>
 				<WorkspacePage
 					channelId='456'
-					friendlyURL='/individuals'
 					groupId='123'
 					navigationItems={navigationItems}
 				>
 					<ChannelContext.Provider value={mockChannelContext()}>
 						<DataSourcesProvider groupId='123'>
-							<Dashboard />
+							<Dashboard tabId={OVERVIEW_TAB_ID} />
 						</DataSourcesProvider>
 					</ChannelContext.Provider>
 				</WorkspacePage>
