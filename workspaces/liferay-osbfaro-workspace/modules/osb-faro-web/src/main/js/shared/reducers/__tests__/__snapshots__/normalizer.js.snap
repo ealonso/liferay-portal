@@ -36,6 +36,7 @@ Immutable.Map {
         "providerType": "",
         "sitesSelected": false,
         "state": null,
+        "stateMessage": null,
         "status": null,
         "type": 1,
         "url": null,
