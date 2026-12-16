@@ -47,3 +47,8 @@ export interface GetDataSourceInputsResponse {
 	inputs: ConnectorInput[];
 	name: string;
 }
+
+export interface G2Product {
+	id: string;
+	name: string;
+}
