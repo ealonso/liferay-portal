@@ -5,9 +5,11 @@ import ClayLink from '@clayui/link';
 import ConnectorInputField from './ConnectorInputField';
 import ErrorAlert from './ErrorAlert';
 import Form, {validateRequired} from 'shared/components/form';
+import G2ProductInputField from './G2ProductInputField';
 import React, {useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
 import {Card} from 'shared/components/revamping/Card';
+import {DataSourceTypes} from 'shared/util/constants';
 import {ConnectorAuthScheme, GetDataSourceInputsResponse} from '../utils/types';
 import {
 	findAuthScheme,
@@ -21,11 +23,13 @@ import {useFormikContext} from 'formik';
 interface IConnectorDataSourceFormProps {
 	authSchemes: ConnectorAuthScheme[];
 	connectorName: string;
+	dataSourceId?: string;
 	dataSourceInputs?: GetDataSourceInputsResponse;
 	errorMessage?: string;
 	isConnected: boolean;
 	onCancel?: () => void;
 	onDisconnect?: () => void;
+	providerType: string;
 }
 
 export const ConnectorDataSourceForm: React.FC<
@@ -33,11 +37,13 @@ export const ConnectorDataSourceForm: React.FC<
 > = ({
 	authSchemes,
 	connectorName,
+	dataSourceId,
 	dataSourceInputs,
 	errorMessage,
 	isConnected,
 	onCancel,
 	onDisconnect,
+	providerType,
 }) => {
 	const {handleSubmit, isSubmitting, setFieldValue, values} =
 		useFormikContext<IConnectorFormValues>();
@@ -112,13 +118,23 @@ export const ConnectorDataSourceForm: React.FC<
 
 				{alertMessage && <ErrorAlert message={alertMessage} />}
 
-				{inputs.map((input) => (
-					<ConnectorInputField
-						authSchemeKey={authScheme.key}
-						input={input}
-						key={`${authScheme.key}.${input.key}`}
-					/>
-				))}
+				{inputs.map((input) =>
+					providerType === DataSourceTypes.G2 &&
+					input.key === 'ProductId' ? (
+						<G2ProductInputField
+							authSchemeKey={authScheme.key}
+							dataSourceId={dataSourceId}
+							input={input}
+							key={`${authScheme.key}.${input.key}`}
+						/>
+					) : (
+						<ConnectorInputField
+							authSchemeKey={authScheme.key}
+							input={input}
+							key={`${authScheme.key}.${input.key}`}
+						/>
+					)
+				)}
 
 				<ClayButton
 					disabled={isSubmitting}

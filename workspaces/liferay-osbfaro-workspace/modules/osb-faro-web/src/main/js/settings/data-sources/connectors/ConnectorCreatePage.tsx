@@ -105,6 +105,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 						connectorName={connector.name}
 						errorMessage={errorMessage}
 						isConnected={false}
+						providerType={providerType}
 					/>
 				</Form>
 			</BasePage>
