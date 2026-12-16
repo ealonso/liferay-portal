@@ -1,3 +1,4 @@
+import ConnectorEditPage from 'settings/data-sources/connectors/ConnectorEditPage';
 import ConnectorOverview from 'settings/components/3rd-party-connector/ConnectorOverview';
 import CSV from './CSV';
 import LiferayOverview from 'settings/components/liferay/LiferayOverview';
@@ -54,7 +55,7 @@ export class View extends React.Component<IViewProps> {
 			return <Page {...restProps} dataSource={dataSource} />;
 		}
 
-		return null;
+		return <ConnectorEditPage {...restProps} dataSource={dataSource} />;
 	}
 }
 
