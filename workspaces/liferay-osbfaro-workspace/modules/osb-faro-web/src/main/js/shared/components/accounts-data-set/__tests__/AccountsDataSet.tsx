@@ -1114,7 +1114,7 @@ describe('AccountsDataSet', () => {
 			);
 		});
 
-		it('should carry a calculated catalog field through verbatim', async () => {
+		it('should make a calculated catalog field sortable and render it as a number', async () => {
 			await renderAccountsDataSet(
 				<AccountsDataSet
 					apiURL="fake-url"
@@ -1126,9 +1126,9 @@ describe('AccountsDataSet', () => {
 
 			const field = byFieldName('salesforce/closedWonOpportunityCount');
 
+			expect(field?.contentRenderer).toBe('numberRenderer');
 			expect(field?.label).toBe('Closed-Won Opportunities');
-			expect(field?.sortable).toBe(false);
-			expect(field?.contentRenderer).toBe('textRenderer');
+			expect(field?.sortable).toBe(true);
 		});
 
 		it('should build the Default View with the 8 fixed fields in order, with the correct renderers', async () => {
@@ -1202,7 +1202,7 @@ describe('AccountsDataSet', () => {
 				'textRenderer'
 			);
 			expect(byFieldName('employeeCount')?.contentRenderer).toBe(
-				'textRenderer'
+				'numberRenderer'
 			);
 			expect(byFieldName('signupDate')?.contentRenderer).toBe(
 				'dateRenderer'
@@ -1281,6 +1281,57 @@ describe('AccountsDataSet', () => {
 
 			expect(byFieldName('description')?.sortable).toBe(false);
 			expect(byFieldName('accountName')?.sortable).toBe(true);
+		});
+
+		it('should add a G2 Intent View with the G2 columns when the catalog has G2 fields', async () => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					fieldCatalog={[
+						{
+							...CALCULATED_CATALOG_FIELD,
+							id: '16',
+							name: 'g2/lastSeenDate',
+						},
+						{
+							...CALCULATED_CATALOG_FIELD,
+							id: '17',
+							name: 'g2/intentScore',
+						},
+					]}
+					groupId="23"
+				/>
+			);
+
+			const g2IntentView = lastViews!.find(
+				({name}) => name === 'g2Intent'
+			);
+
+			expect(g2IntentView!.label).toBe('G2 Intent');
+			expect(
+				g2IntentView!.schema.fields.map(({fieldName}) => fieldName)
+			).toEqual([
+				'accountName',
+				'lifecycleStage',
+				'g2/intentScore',
+				'g2/lastSeenDate',
+			]);
+		});
+
+		it('should not add a G2 Intent View when the catalog has no G2 fields', async () => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					fieldCatalog={[CALCULATED_CATALOG_FIELD]}
+					groupId="23"
+				/>
+			);
+
+			expect(
+				lastViews!.find(({name}) => name === 'g2Intent')
+			).toBeUndefined();
 		});
 
 		it('should label catalog fields with displayName, falling back to the field name when the catalog omits it', async () => {
