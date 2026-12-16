@@ -79,6 +79,16 @@ const DATA_CATEGORY_RENDERERS: {[dataCategory: string]: string} = {
 	number: 'numberRenderer',
 };
 
+const G2_INTENT_VIEW_FIELD_NAMES = [
+	'accountName',
+	'lifecycleStage',
+	'g2/intentScore',
+	'g2/pricingActivity30d',
+	'g2/compareActivity30d',
+	'g2/activity30d',
+	'g2/lastSeenDate',
+];
+
 const buildViewField = (field: ICatalogField): IViewField => ({
 	contentRenderer:
 		DATA_CATEGORY_RENDERERS[(field.dataCategory ?? '').toLowerCase()] ??
@@ -120,16 +130,39 @@ export const buildViews = (fieldCatalog?: ICatalogField[]) => {
 		return [defaultView];
 	}
 
-	return [
+	const allAttributesViewFields = [
+		...ALL_ATTRIBUTES_VIEW_FIELDS,
+		...catalogFields,
+	];
+
+	const views = [
 		defaultView,
 		{
 			contentRenderer: 'table',
 			label: Liferay.Language.get('all-attributes'),
 			name: 'allAttributes',
 			schema: {
-				fields: [...ALL_ATTRIBUTES_VIEW_FIELDS, ...catalogFields],
+				fields: allAttributesViewFields,
 			},
 			thumbnail: 'table',
 		},
 	];
+
+	if (catalogFields.some(({fieldName}) => fieldName.startsWith('g2/'))) {
+		views.push({
+			contentRenderer: 'table',
+			label: Liferay.Language.get('g2-intent'),
+			name: 'g2Intent',
+			schema: {
+				fields: G2_INTENT_VIEW_FIELD_NAMES.flatMap((fieldName) =>
+					allAttributesViewFields.filter(
+						(viewField) => viewField.fieldName === fieldName
+					)
+				),
+			},
+			thumbnail: 'table',
+		});
+	}
+
+	return views;
 };
