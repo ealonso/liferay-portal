@@ -12,6 +12,7 @@ interface IDataSource {
 	provider?: Map<string, any>;
 	providerType?: string;
 	state?: string;
+	stateMessage?: string;
 	status?: string;
 	type?: number;
 	url?: string;
@@ -32,6 +33,7 @@ export default class DataSource
 		providerType: '',
 		sitesSelected: false,
 		state: null,
+		stateMessage: null,
 		status: null,
 		type: 1,
 		url: null,
@@ -51,6 +53,7 @@ export default class DataSource
 	declare providerType?: string;
 	declare sitesSelected: boolean;
 	declare state?: string;
+	declare stateMessage?: string;
 	declare status?: string;
 	declare type?: number;
 	declare url?: string;
