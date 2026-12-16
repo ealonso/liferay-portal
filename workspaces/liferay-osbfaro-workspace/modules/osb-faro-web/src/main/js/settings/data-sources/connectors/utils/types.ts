@@ -31,3 +31,8 @@ export interface GetDataSourceInputsResponse {
 	authScheme: AuthSchemeSummary;
 	inputs: ConnectorInput[];
 }
+
+export interface G2Product {
+	id: string;
+	name: string;
+}
