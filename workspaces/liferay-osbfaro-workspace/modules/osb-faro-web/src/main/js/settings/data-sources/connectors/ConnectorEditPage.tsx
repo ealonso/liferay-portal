@@ -162,9 +162,11 @@ export const ConnectorEditPage: React.FC<IConnectorEditPageProps> = ({
 			>
 				<ConnectorDataSourceForm
 					authSchemes={connector.authSchemes}
+					dataSourceId={id}
 					dataSourceInputs={dataSourceInputs}
 					errorMessage={errorMessage}
 					isConnected
+					providerType={dataSource.providerType ?? ''}
 					title={connector.name}
 				/>
 			</Form>
