@@ -73,3 +73,23 @@ export const DYNAMICS: GetConnectorResponse = {
 	name: 'Dynamics 365',
 	providerType: 'DYNAMICS_365',
 };
+
+export const G2: GetConnectorResponse = {
+	authSchemes: [
+		{
+			...makeAuthScheme({key: 'API_TOKEN', label: 'API token'}),
+			inputs: [
+				makeConnectorInput({
+					key: 'APIToken',
+					label: 'API Token',
+					secret: true,
+				}),
+				makeConnectorInput({key: 'ProductId', label: 'Product'}),
+			],
+		},
+	],
+	entities: [],
+	fieldSelectionEnabled: false,
+	name: 'G2',
+	providerType: 'G2',
+};
