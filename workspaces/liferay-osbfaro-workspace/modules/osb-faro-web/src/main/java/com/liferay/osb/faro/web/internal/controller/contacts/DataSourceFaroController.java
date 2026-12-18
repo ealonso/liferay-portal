@@ -29,6 +29,7 @@ import com.liferay.osb.faro.engine.client.model.Provider;
 import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth1Credentials;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth2Credentials;
+import com.liferay.osb.faro.engine.client.model.credentials.TokenCredentials;
 import com.liferay.osb.faro.engine.client.model.provider.CSVProvider;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.DemandbaseProvider;
@@ -443,8 +444,8 @@ public class DataSourceFaroController extends BaseFaroController {
 			channelsConfigurationFaroParam.getValue());
 
 		return create(
-			groupId, null, null, starredAccountsProvider, name, null, null,
-			null, null, status);
+			groupId, null, new TokenCredentials(), starredAccountsProvider,
+			name, null, null, null, null, status);
 	}
 
 	@DELETE
@@ -1560,9 +1561,9 @@ public class DataSourceFaroController extends BaseFaroController {
 		}
 
 		return update(
-			groupId, id, null, null, null, null, null, 0, null, name, true,
-			starredAccountsProvider, StarredAccountsProvider.TYPE, status,
-			null);
+			groupId, id, null, new TokenCredentials(), null, null, null, 0,
+			null, name, true, starredAccountsProvider,
+			StarredAccountsProvider.TYPE, status, null);
 	}
 
 	@Path("/{id}/authorization-code")
@@ -1938,9 +1939,9 @@ public class DataSourceFaroController extends BaseFaroController {
 			channelsConfigurationFaroParam.getValue());
 
 		return update(
-			groupId, id, null, null, null, null, null, 0, null, name, false,
-			starredAccountsProvider, StarredAccountsProvider.TYPE, status,
-			null);
+			groupId, id, null, new TokenCredentials(), null, null, null, 0,
+			null, name, false, starredAccountsProvider,
+			StarredAccountsProvider.TYPE, status, null);
 	}
 
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
