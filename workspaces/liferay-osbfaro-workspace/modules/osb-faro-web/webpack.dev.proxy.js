@@ -111,8 +111,19 @@ function createOnProxyRes(target) {
 				contentType.includes('text/css');
 
 			if (isTextual && buffer.length > 0) {
+
+				// JSON in the page, such as the page URLs in the fragment props,
+				// escapes its slashes (https:\/\/host), so rewrite that form too.
+
+				const escape = (url) => url.replace(/\//g, '\\/');
+
 				buffer = Buffer.from(
-					buffer.toString('utf8').split(target).join(proxyOrigin)
+					buffer
+						.toString('utf8')
+						.split(target)
+						.join(proxyOrigin)
+						.split(escape(target))
+						.join(escape(proxyOrigin))
 				);
 			}
 
