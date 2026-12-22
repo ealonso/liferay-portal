@@ -1939,7 +1939,7 @@ export const mockEventMetrics = (variables) => ({
 		data: {
 			eventMetric: {
 				__typename: 'EventMetric',
-				totalEventsMetric: {
+				totalActivitiesMetric: {
 					__typename: 'Metric',
 					histogram: {
 						__typename: 'HistogramMetricBag',
@@ -2398,7 +2398,7 @@ export const mockAccountEventMetricsReq = ({
 			data: {
 				eventMetric: {
 					__typename: 'EventMetric',
-					totalEventsMetric: {
+					totalActivitiesMetric: {
 						__typename: 'Metric',
 						histogram: {
 							__typename: 'HistogramMetricBag',
