@@ -84,7 +84,6 @@ import com.liferay.osb.faro.engine.client.model.credentials.TokenCredentials;
 import com.liferay.osb.faro.engine.client.util.FilterBuilder;
 import com.liferay.osb.faro.engine.client.util.FilterUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
-import com.liferay.osb.faro.engine.client.util.ProviderTypeUtil;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.util.EmailUtil;
@@ -2227,9 +2226,7 @@ public class ContactsEngineClientImpl
 
 		Map<String, Object> uriVariables = getUriVariables(faroProject);
 
-		uriVariables.put(
-			"providerType",
-			ProviderTypeUtil.toEngineProviderType(providerType));
+		uriVariables.put("providerType", providerType);
 
 		return get(
 			faroProject, Rels.CONNECTOR,
@@ -2484,7 +2481,7 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
-	public Map<String, Object> getDataSourceMetricsStarredAccountsCounts(
+	public Map<String, Object> getDataSourceMetricsImportedAccountsCounts(
 		FaroProject faroProject, String dataSourceId) {
 
 		Map<String, Object> uriVariables = getUriVariables(faroProject);
@@ -2610,7 +2607,7 @@ public class ContactsEngineClientImpl
 			"name", FilterConstants.COMPARISON_OPERATOR_EQUALS, name);
 		filterBuilder.addFilter(
 			"provider/type", FilterConstants.COMPARISON_OPERATOR_EQUALS,
-			ProviderTypeUtil.toEngineProviderType(providerType));
+			providerType);
 
 		if (ListUtil.isNotNull(states)) {
 			FilterBuilder statesFilterBuilder = new FilterBuilder();
@@ -3046,6 +3043,22 @@ public class ContactsEngineClientImpl
 		}
 
 		return 0L;
+	}
+
+	@Override
+	public Map<String, Object> getImportedAccountsRequest(
+		FaroProject faroProject, String dataSourceId, String requestId) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject);
+
+		uriVariables.put("dataSourceId", dataSourceId);
+		uriVariables.put("requestId", requestId);
+
+		return get(
+			faroProject, Rels.IMPORTED_ACCOUNTS_REQUEST,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			uriVariables);
 	}
 
 	@Override
@@ -3816,13 +3829,11 @@ public class ContactsEngineClientImpl
 
 	@Override
 	public List<String> getProviderTypes(FaroProject faroProject) {
-		return TransformUtil.transform(
-			get(
-				faroProject, Rels.DATA_SOURCES_PROVIDER_TYPES,
-				new ParameterizedTypeReference<List<String>>() {
-				},
-				getUriVariables(faroProject)),
-			ProviderTypeUtil::toFaroProviderType);
+		return get(
+			faroProject, Rels.DATA_SOURCES_PROVIDER_TYPES,
+			new ParameterizedTypeReference<List<String>>() {
+			},
+			getUriVariables(faroProject));
 	}
 
 	@Override
@@ -3879,22 +3890,6 @@ public class ContactsEngineClientImpl
 		return get(
 			faroProject, Rels.ACCOUNT_LIFECYCLE_STALLED_ACCOUNTS, id,
 			AccountLifecycleTriggerResult.class, uriVariables);
-	}
-
-	@Override
-	public Map<String, Object> getStarredAccountsRequest(
-		FaroProject faroProject, String dataSourceId, String requestId) {
-
-		Map<String, Object> uriVariables = getUriVariables(faroProject);
-
-		uriVariables.put("dataSourceId", dataSourceId);
-		uriVariables.put("requestId", requestId);
-
-		return get(
-			faroProject, Rels.IMPORTED_ACCOUNTS_REQUEST,
-			new ParameterizedTypeReference<Map<String, Object>>() {
-			},
-			uriVariables);
 	}
 
 	@Override

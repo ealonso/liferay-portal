@@ -476,7 +476,7 @@ public interface ContactsEngineClient {
 	public long getDataSourceMetricsEventsCount(
 		FaroProject faroProject, String dataSourceId);
 
-	public Map<String, Object> getDataSourceMetricsStarredAccountsCounts(
+	public Map<String, Object> getDataSourceMetricsImportedAccountsCounts(
 		FaroProject faroProject, String dataSourceId);
 
 	public long getDataSourceMetricsUsersCount(
@@ -552,6 +552,9 @@ public interface ContactsEngineClient {
 		int delta, List<OrderByField> orderByFields);
 
 	public long getIdentitiesCount(FaroProject faroProject);
+
+	public Map<String, Object> getImportedAccountsRequest(
+		FaroProject faroProject, String dataSourceId, String requestId);
 
 	public Individual getIndividual(
 			FaroProject faroProject, String id, String channelId)
@@ -695,9 +698,6 @@ public interface ContactsEngineClient {
 			getStalledAccountsAccountLifecycleTriggerResult(
 				FaroProject faroProject, String id, int rangeKey)
 		throws Exception;
-
-	public Map<String, Object> getStarredAccountsRequest(
-		FaroProject faroProject, String dataSourceId, String requestId);
 
 	public long getSyncedIndividualsCount(FaroProject faroProject);
 

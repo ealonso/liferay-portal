@@ -34,11 +34,11 @@ import com.liferay.osb.faro.engine.client.model.provider.CSVProvider;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.DemandbaseProvider;
 import com.liferay.osb.faro.engine.client.model.provider.HubSpotProvider;
+import com.liferay.osb.faro.engine.client.model.provider.ImportedAccountsProvider;
 import com.liferay.osb.faro.engine.client.model.provider.LiferayProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoCampaignProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
-import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
 import com.liferay.osb.faro.model.FaroProject;
@@ -291,6 +291,28 @@ public class DataSourceFaroController extends BaseFaroController {
 			null, status);
 	}
 
+	@Path("/imported_accounts")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay createTypeImportedAccounts(
+			@PathParam("groupId") long groupId,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name,
+			@DefaultValue("ACTIVE") @FormParam("status") String status)
+		throws Exception {
+
+		ImportedAccountsProvider importedAccountsProvider =
+			new ImportedAccountsProvider();
+
+		importedAccountsProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
+		return create(
+			groupId, null, new TokenCredentials(), importedAccountsProvider,
+			name, null, null, null, null, status);
+	}
+
 	@Path("/liferay")
 	@POST
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
@@ -424,28 +446,6 @@ public class DataSourceFaroController extends BaseFaroController {
 			groupId, authScheme, credentials, salesforceProvider, name, url,
 			entitiesFaroParam.getValue(), null, inputsFaroParam.getValue(),
 			status);
-	}
-
-	@Path("/starred_accounts")
-	@POST
-	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
-	public DataSourceDisplay createTypeStarredAccounts(
-			@PathParam("groupId") long groupId,
-			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
-				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
-			@FormParam("name") String name,
-			@DefaultValue("ACTIVE") @FormParam("status") String status)
-		throws Exception {
-
-		StarredAccountsProvider starredAccountsProvider =
-			new StarredAccountsProvider();
-
-		starredAccountsProvider.setChannelsConfiguration(
-			channelsConfigurationFaroParam.getValue());
-
-		return create(
-			groupId, null, new TokenCredentials(), starredAccountsProvider,
-			name, null, null, null, null, status);
 	}
 
 	@DELETE
@@ -1300,6 +1300,33 @@ public class DataSourceFaroController extends BaseFaroController {
 	}
 
 	@PATCH
+	@Path("/{id}/imported_accounts")
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay patchTypeImportedAccounts(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name, @FormParam("status") String status)
+		throws Exception {
+
+		ImportedAccountsProvider importedAccountsProvider =
+			new ImportedAccountsProvider();
+
+		ChannelsConfiguration channelsConfiguration =
+			channelsConfigurationFaroParam.getValue();
+
+		if (channelsConfiguration != null) {
+			importedAccountsProvider.setChannelsConfiguration(
+				channelsConfiguration);
+		}
+
+		return update(
+			groupId, id, null, new TokenCredentials(), null, null, null, 0,
+			null, name, true, importedAccountsProvider,
+			ImportedAccountsProvider.TYPE, status, null);
+	}
+
+	@PATCH
 	@Path("/{id}/liferay")
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public DataSourceDisplay patchTypeLiferay(
@@ -1549,33 +1576,6 @@ public class DataSourceFaroController extends BaseFaroController {
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
 	}
 
-	@PATCH
-	@Path("/{id}/starred_accounts")
-	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
-	public DataSourceDisplay patchTypeStarredAccounts(
-			@PathParam("groupId") long groupId, @PathParam("id") String id,
-			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
-				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
-			@FormParam("name") String name, @FormParam("status") String status)
-		throws Exception {
-
-		StarredAccountsProvider starredAccountsProvider =
-			new StarredAccountsProvider();
-
-		ChannelsConfiguration channelsConfiguration =
-			channelsConfigurationFaroParam.getValue();
-
-		if (channelsConfiguration != null) {
-			starredAccountsProvider.setChannelsConfiguration(
-				channelsConfiguration);
-		}
-
-		return update(
-			groupId, id, null, new TokenCredentials(), null, null, null, 0,
-			null, name, true, starredAccountsProvider,
-			StarredAccountsProvider.TYPE, status, null);
-	}
-
 	@Path("/{id}/authorization-code")
 	@POST
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
@@ -1796,6 +1796,28 @@ public class DataSourceFaroController extends BaseFaroController {
 			false, hubSpotProvider, HubSpotProvider.TYPE, status, null);
 	}
 
+	@Path("/{id}/imported_accounts")
+	@PUT
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay updateTypeImportedAccounts(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name, @FormParam("status") String status)
+		throws Exception {
+
+		ImportedAccountsProvider importedAccountsProvider =
+			new ImportedAccountsProvider();
+
+		importedAccountsProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
+		return update(
+			groupId, id, null, new TokenCredentials(), null, null, null, 0,
+			null, name, false, importedAccountsProvider,
+			ImportedAccountsProvider.TYPE, status, null);
+	}
+
 	@Path("/{id}/liferay")
 	@PUT
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
@@ -1930,28 +1952,6 @@ public class DataSourceFaroController extends BaseFaroController {
 			groupId, id, authScheme, credentials, entitiesFaroParam.getValue(),
 			null, null, 0, inputsFaroParam.getValue(), name, false,
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
-	}
-
-	@Path("/{id}/starred_accounts")
-	@PUT
-	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
-	public DataSourceDisplay updateTypeStarredAccounts(
-			@PathParam("groupId") long groupId, @PathParam("id") String id,
-			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
-				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
-			@FormParam("name") String name, @FormParam("status") String status)
-		throws Exception {
-
-		StarredAccountsProvider starredAccountsProvider =
-			new StarredAccountsProvider();
-
-		starredAccountsProvider.setChannelsConfiguration(
-			channelsConfigurationFaroParam.getValue());
-
-		return update(
-			groupId, id, null, new TokenCredentials(), null, null, null, 0,
-			null, name, false, starredAccountsProvider,
-			StarredAccountsProvider.TYPE, status, null);
 	}
 
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -2321,8 +2321,8 @@ public class DataSourceFaroController extends BaseFaroController {
 		SetUtil.fromArray(
 			new String[] {
 				DemandbaseProvider.TYPE, HubSpotProvider.TYPE,
-				MarketoProvider.TYPE, MarketoCampaignProvider.TYPE,
-				SalesforceProvider.TYPE, StarredAccountsProvider.TYPE
+				ImportedAccountsProvider.TYPE, MarketoProvider.TYPE,
+				MarketoCampaignProvider.TYPE, SalesforceProvider.TYPE
 			});
 
 	@Reference
