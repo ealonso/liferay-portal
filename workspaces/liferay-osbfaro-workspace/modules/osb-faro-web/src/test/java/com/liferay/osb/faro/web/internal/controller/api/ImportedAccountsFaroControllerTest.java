@@ -51,15 +51,15 @@ import org.mockito.Mockito;
 /**
  * @author Leslie Wong
  */
-public class StarredAccountsFaroControllerTest {
+public class ImportedAccountsFaroControllerTest {
 
 	@Before
 	public void setUp() throws Exception {
 		ReflectionTestUtil.setFieldValue(
-			_starredAccountsFaroController, "contactsEngineClient",
+			_importedAccountsFaroController, "contactsEngineClient",
 			_contactsEngineClient);
 		ReflectionTestUtil.setFieldValue(
-			_starredAccountsFaroController, "faroProjectLocalService",
+			_importedAccountsFaroController, "faroProjectLocalService",
 			_faroProjectLocalService);
 
 		Mockito.when(
@@ -104,22 +104,22 @@ public class StarredAccountsFaroControllerTest {
 	}
 
 	@Test
-	public void testGetStarredAccountsRequest() throws Exception {
+	public void testGetImportedAccountsRequest() throws Exception {
 		String requestId = RandomTestUtil.randomString();
 
-		Map<String, Object> starredAccountsRequest = Collections.singletonMap(
+		Map<String, Object> importedAccountsRequest = Collections.singletonMap(
 			"requestId", requestId);
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenReturn(
-			starredAccountsRequest
+			importedAccountsRequest
 		);
 
 		Assert.assertSame(
-			starredAccountsRequest,
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			importedAccountsRequest,
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId));
 
 		// Engine error
@@ -127,7 +127,7 @@ public class StarredAccountsFaroControllerTest {
 		String message = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenThrow(
 			new FaroEngineClientException(
@@ -135,7 +135,7 @@ public class StarredAccountsFaroControllerTest {
 		);
 
 		try {
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
 
 			Assert.fail();
@@ -150,14 +150,14 @@ public class StarredAccountsFaroControllerTest {
 		Mockito.reset(_contactsEngineClient);
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenThrow(
 			new NoSuchEntryException(message)
 		);
 
 		try {
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
 
 			Assert.fail();
@@ -171,7 +171,7 @@ public class StarredAccountsFaroControllerTest {
 	}
 
 	@Test
-	public void testPostStarredAccounts() throws Exception {
+	public void testPostImportedAccounts() throws Exception {
 		CloseableHttpClient closeableHttpClient = Mockito.mock(
 			CloseableHttpClient.class);
 		String publisherURL =
@@ -240,7 +240,7 @@ public class StarredAccountsFaroControllerTest {
 			String requestBody = RandomTestUtil.randomString();
 
 			Response response =
-				_starredAccountsFaroController.postStarredAccounts(
+				_importedAccountsFaroController.postImportedAccounts(
 					_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestBody);
 
 			Assert.assertEquals(responseBody, response.getEntity());
@@ -296,8 +296,8 @@ public class StarredAccountsFaroControllerTest {
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
-	private final StarredAccountsFaroController _starredAccountsFaroController =
-		new StarredAccountsFaroController();
+	private final ImportedAccountsFaroController
+		_importedAccountsFaroController = new ImportedAccountsFaroController();
 	private final User _user = Mockito.mock(User.class);
 
 }
